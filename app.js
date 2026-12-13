@@ -114,6 +114,8 @@
     if (N.nazvy) { if (!san || !(k.vysl || k.san)) casti.push(k.sk); if (!sk) casti.push(k.vysl || k.san); }
     return casti.filter(Boolean);
   };
+  /* hovorí ešte hlas? (nahraný klip vo fronte alebo hlas prehliadača) */
+  const hovori = () => !!hraAudio || fronta.length > 0 || ("speechSynthesis" in window && speechSynthesis.speaking);
   /* povedz: text alebo pole textov; každý kus = klip, ak existuje, inak hlas prehliadača */
   const povedz = (text, dolezite) => {
     if (!N.hlas || !text) return;
@@ -229,7 +231,7 @@
         S.kroky.forEach(k => {
           const skup = k.opak ? k : { opak: 1, kroky: [k] };
           for (let r = 1; r <= skup.opak; r++) skup.kroky.forEach((sub, j) => {
-            const x = { ...sub, sekv: b, kolo, kolaSpolu: kol, tip: sub.tip || skup.tip, novyCvik: r === 1 && j === 0 };
+            const x = { ...sub, sekv: b, kolo, kolaSpolu: kol, tip: sub.tip || skup.tip, znak: sub.znak || skup.znak, novyCvik: r === 1 && j === 0 };
             if (skup.opak > 1) Object.assign(x, { opakI: r, opakN: skup.opak, hovor: skup.hovor });
             x.holdDychov = dychovVydrze(x);
             if (S.kratky) x.volny = true;
@@ -311,6 +313,7 @@
       const S = SEKVENCIE[k.sekv], pred = prog[i - 1], odPred = S.nadvazuje && pred && pred.sekv === k.sekv;
       if (rezim === "predcvic") { if (odPred) post.skoc(pred.poza, pred.zrkadlo); else post.skoc(S.zaciatok || "samasthiti"); }
       post.prejdi(k.poza, ms * 0.85, k.zrkadlo, null, rezim === "predcvic" && !odPred ? null : k.cez);
+      post.znaky(k.znak, k.zrkadlo);
     };
     /* ovládanie počas cvičenia: jazyk hlasu, jazyk textov, číslo, tempo dychu aktuálneho bloku */
     const ovladanie = () => {
@@ -384,9 +387,12 @@
         };
         jeden();
       };
-      if (rezim === "tv") timer = setTimeout(poPohybe, ms);
+      if (rezim === "tv") timer = setTimeout(() => SEKVENCIE[k.sekv].kratky ? poHlase(poPohybe, 8000) : poPohybe(), ms);
       else timer = setTimeout(() => { if (k.holdDychov) poPohybe(); /* predcvičovanie: čaká na Ďalej */ }, ms);
     };
+    /* krátke cvičenia (pokyn 13.12.2026): ďalší pokyn nesmie useknúť predchádzajúci — krok sa predĺži, kým hlas nedohovorí
+       (najviac o 8 s, keby prehliadač hlásil hovorenie donekonečna) */
+    const poHlase = (fn, limit) => { if (!hovori() || limit <= 0) return fn(); timer = setTimeout(() => poHlase(fn, limit - 150), 150); };
     const dalej = () => { if (rezim === "tv" || prog[i].holdDychov) { i++; spusti(); } };
     const koniec = dokoncene => {
       const kratky = prog[0] && SEKVENCIE[prog[0].sekv].kratky, kam = kratky ? "uvod" : "nastavenie";
@@ -401,13 +407,13 @@
       btnPauza.textContent = "Pauza";
       $(".cv-klav").textContent = (r === "tv" ? "medzerník = pauza · šípky = cvik · R = znova · Esc = koniec" : "Ďalej = ďalší cvik · R = zopakovať · šípky · Esc = koniec") + " · + / − = tempo dychu · H = jazyk hlasu · T = jazyk textov · C = číslo";
       $("#cv-next").style.visibility = "visible";
-      audio(); post.skoc(SEKVENCIE[prog[0].sekv].zaciatok || "samasthiti");
+      audio(); post.skoc(SEKVENCIE[prog[0].sekv].zaciatok || "samasthiti"); post.znaky(null);
       drzObrazovku();
       ukaz("cvicenie");
       const S0 = SEKVENCIE[prog[0].sekv];
       texty(prog[0]); elDych.textContent = ""; elDych.className = "cv-dych";
       povedz(S0.kratky ? [nazovBloku(S0, N.jazyk), S0.uvodHlas] : N.jazyk === "sk" ? [S0.nazovSk || S0.nazov, "Stoj. Pripravený?"] : [S0.nazov, "Samasthiti. Pripravený?"], true);
-      timer = setTimeout(spusti, 2500);
+      timer = setTimeout(() => poHlase(spusti, 8000), 2500);
     };
     const stop = () => { bezi = false; clearTimeout(timer); clearTimeout(holdTimer); clearTimeout(predpovedTimer); zastavHlas(); pustiObrazovku(); };
     const prepniPauzu = () => {
