@@ -6,7 +6,7 @@ $cesta = trim((string)($_GET['c'] ?? ''), '/'); $casti = $cesta === '' ? [] : ex
 $view = 'zoznam'; $partner = null; $clanok = null;
 if (($casti[0] ?? '') === 'pridat') $view = 'pridat';
 elseif (($casti[0] ?? '') === 'udalost') $view = 'udalost';
-elseif ($casti) { $partner = nj_partner_podla_slugu($casti[0]); if (!$partner || !in_array($partner['stav'], ['schvalena'], true)) { http_response_code(404); $view = '404'; } elseif (($casti[1] ?? '') === 'clanky' && !empty($casti[2])) { foreach (nj_clanky($partner['id']) as $c) if ($c['slug'] === $casti[2] && $c['stav'] === 'publikovany') $clanok = $c; $view = $clanok ? 'clanok' : '404'; if (!$clanok) http_response_code(404); } else $view = 'profil'; }
+elseif ($casti) { $partner = nj_partner_podla_slugu($casti[0]); if (!$partner || !in_array($partner['stav'], ['schvalena', 'nevlastnena'], true)) { http_response_code(404); $view = '404'; } elseif (in_array($casti[1] ?? '', ['prevziat', 'nahlasit'], true)) { $view = $casti[1]; } elseif (($casti[1] ?? '') === 'clanky' && !empty($casti[2])) { foreach (nj_clanky($partner['id']) as $c) if ($c['slug'] === $casti[2] && $c['stav'] === 'publikovany') $clanok = $c; $view = $clanok ? 'clanok' : '404'; if (!$clanok) http_response_code(404); } else $view = 'profil'; }
 
 /* ---- štatistika (POST z prehliadača, bez cookies; kokpit sa nepočíta) ---- */
 if ($view === 'udalost') {
@@ -36,13 +36,47 @@ if ($view === 'pridat' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $odoslane = true;
     }
 }
+/* ---- prevzatie nevlastneného profilu a nahlásenie chyby ---- */
+$prevzatieOk = false; $nahlasenieOk = false;
+if (in_array($view, ['prevziat', 'nahlasit'], true) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    nj_rate_limit($view, 5, 3600);
+    if (!empty($_POST['web2'])) exit('ok'); // honeypot
+    $z = fn($k, $m = 200) => mb_substr(trim((string)($_POST[$k] ?? '')), 0, $m);
+    if ($view === 'prevziat') {
+        $d = ['meno' => $z('meno', 80), 'email' => mb_strtolower($z('email', 120)), 'telefon' => $z('telefon', 40), 'rola' => $z('rola', 40), 'sprava' => $z('sprava', 600), 'kedy' => date('c')];
+        if ($partner['stav'] !== 'nevlastnena') $chyby[] = 'Tento profil už jogovňa spravuje. Ak je to omyl, napíšte nám.';
+        if (mb_strlen($d['meno']) < 2) $chyby[] = 'Napíšte svoje meno.';
+        if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL)) $chyby[] = 'Napíšte platný e-mail.';
+        if (empty($_POST['suhlas'])) $chyby[] = 'Potvrďte, že jogovňu zastupujete.';
+        if (!$chyby && nj_partner_podla_emailu($d['email'])) $chyby[] = 'Tento e-mail už spravuje inú jogovňu. Napíšte nám, pridáme vám ďalšiu.';
+        if (!$chyby) {
+            $webDomena = preg_replace('/^www\./', '', (string)parse_url($partner['web'] ?? '', PHP_URL_HOST));
+            $d['domena_zhoda'] = $webDomena !== '' && str_ends_with($d['email'], '@' . $webDomena);
+            nj_uprav('partneri', function ($all) use ($partner, $d) { if (isset($all[$partner['id']])) $all[$partner['id']]['ziadosti_prevzatie'][] = $d; return $all; });
+            nj_audit('prevzatie_ziadost', ['partner' => $partner['id'], 'detail' => $d['meno'] . ($d['domena_zhoda'] ? ' (e-mail z domény webu)' : '')]);
+            nj_email(NJ_ADMINI[0], 'najdijogu: žiadosť o prevzatie — ' . $partner['nazov'], '<p>' . h($d['meno']) . ' (' . h($d['rola']) . ', ' . h($d['email']) . ', ' . h($d['telefon']) . ') chce prevziať profil <b>' . h($partner['nazov']) . '</b>, ' . h($partner['mesto']) . '.' . ($d['domena_zhoda'] ? ' E-mail je z domény webu jogovne.' : ' <b>E-mail nie je z domény webu — overte telefonicky.</b>') . '</p><p>' . h($d['sprava']) . '</p><p><a href="' . NJ_STUDIO . '/?p=admin_partner&id=' . $partner['id'] . '">Schváliť v admine</a></p>');
+            nj_email($d['email'], 'najdijogu: žiadosť o prevzatie profilu ' . $partner['nazov'], '<p>Dobrý deň, dostali sme žiadosť o prevzatie profilu <b>' . h($partner['nazov']) . '</b>. Overíme, že jogovňu zastupujete (zvyčajne do 1 pracovného dňa), a pošleme vám odkaz na prihlásenie do Studia. Profil je a ostane zadarmo.</p>');
+            $prevzatieOk = true;
+        }
+    } else {
+        $d = ['partner' => $partner['id'], 'typ' => in_array($_POST['typ'] ?? '', ['chyba', 'zatvorene', 'odstranit'], true) ? $_POST['typ'] : 'chyba', 'sprava' => $z('sprava', 1000), 'email' => mb_strtolower($z('email', 120)), 'kedy' => date('c'), 'vybavene' => false];
+        if ($d['sprava'] === '' && $d['typ'] === 'chyba') $chyby[] = 'Napíšte, čo treba opraviť.';
+        if ($d['email'] !== '' && !filter_var($d['email'], FILTER_VALIDATE_EMAIL)) $chyby[] = 'E-mail nie je platný.';
+        if (!$chyby) {
+            nj_uprav('nahlasenia', fn($n) => array_merge($n, [$d]));
+            nj_audit('nahlasenie', ['partner' => $partner['id'], 'detail' => $d['typ']]);
+            nj_email(NJ_ADMINI[0], 'najdijogu: nahlásenie (' . $d['typ'] . ') — ' . $partner['nazov'], '<p>' . h($d['sprava']) . '</p><p>Kontakt: ' . h($d['email'] ?: '—') . '</p><p><a href="' . NJ_STUDIO . '/?p=admin_partner&id=' . $partner['id'] . '">Otvoriť v admine</a> · vybaviť do 30 dní</p>');
+            $nahlasenieOk = true;
+        }
+    }
+}
 /* ---- zoznam: poloha + filtre ---- */
 $lat = isset($_GET['lat']) ? (float)$_GET['lat'] : null; $lng = isset($_GET['lng']) ? (float)$_GET['lng'] : null;
 $okruh = max(2, min(200, (int)($_GET['km'] ?? 25))); $styl = in_array($_GET['styl'] ?? '', NJ_STYLY, true) ? $_GET['styl'] : ''; $minR = (float)($_GET['min'] ?? 0); $radenie = $_GET['r'] ?? 'vzdialenost'; $mestoQ = mb_strtolower(trim((string)($_GET['mesto'] ?? '')));
 $zoznam = [];
 if ($view === 'zoznam') {
     foreach (nj_partneri() as $p) {
-        if ($p['stav'] !== 'schvalena') continue;
+        if (!in_array($p['stav'], ['schvalena', 'nevlastnena'], true)) continue;
         if ($styl && !in_array($styl, $p['styly'], true)) continue;
         if ($minR && (float)($p['google_rating'] ?? 0) < $minR) continue;
         if ($mestoQ && !str_contains(mb_strtolower($p['mesto'] . ' ' . $p['adresa']), $mestoQ)) continue;
@@ -61,12 +95,13 @@ if ($view === 'zoznam') {
 }
 if ($view === 'profil') nj_stat_zapis($partner['id'], 'zobrazenie_profilu');
 if ($view === 'clanok') nj_stat_zapis($partner['id'], 'clanok_zobrazenie', $clanok['id']);
-$titul = ['zoznam' => 'Jogovne v tvojom okolí', 'pridat' => 'Prihlásiť jogovňu', 'profil' => $partner['nazov'] ?? '', 'clanok' => $clanok['nadpis'] ?? '', '404' => 'Nenašli sme'][$view];
-$popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z Google. Kurzy pre začiatočníkov, Mysore, skupinové lekcie na Slovensku a v Česku.', 'pridat' => 'Prihláste svoju jogovňu na najdijogu.sk — bezplatný profil, hodnotenie z Google, články a štatistiky.', 'profil' => $partner ? mb_substr($partner['popis'] ?: ($partner['nazov'] . ', ' . $partner['mesto']), 0, 155) : '', 'clanok' => $clanok['meta'] ?? '', '404' => ''][$view];
+$titul = ['zoznam' => 'Jogovne v tvojom okolí', 'pridat' => 'Prihlásiť jogovňu', 'prevziat' => 'Prevziať profil ' . ($partner['nazov'] ?? ''), 'nahlasit' => 'Nahlásiť chybu · ' . ($partner['nazov'] ?? ''), 'profil' => $partner['nazov'] ?? '', 'clanok' => $clanok['nadpis'] ?? '', '404' => 'Nenašli sme'][$view];
+$popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z Google. Kurzy pre začiatočníkov, Mysore, skupinové lekcie na Slovensku a v Česku.', 'pridat' => 'Prihláste svoju jogovňu na najdijogu.sk — bezplatný profil, hodnotenie z Google, články a štatistiky.', 'profil' => $partner ? mb_substr($partner['popis'] ?: ($partner['nazov'] . ', ' . $partner['mesto']), 0, 155) : '', 'clanok' => $clanok['meta'] ?? '', '404' => ''][$view] ?? '';
 ?><!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h($titul) ?> · najdijogu.sk</title><meta name="description" content="<?= h($popisMeta) ?>">
 <link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css">
+<?php if (in_array($view, ['prevziat', 'nahlasit'], true)): ?><meta name="robots" content="noindex"><?php endif; ?>
 <?php if ($view === 'profil'): ?><link rel="canonical" href="<?= NJ_WEB ?>/jogovne/<?= h($partner['slug']) ?>"><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'ExerciseGym', 'name' => $partner['nazov'], 'url' => NJ_WEB . '/jogovne/' . $partner['slug'], 'telephone' => $partner['telefon'], 'address' => ['@type' => 'PostalAddress', 'streetAddress' => $partner['adresa'], 'addressLocality' => $partner['mesto'], 'addressCountry' => 'SK'], 'geo' => $partner['lat'] ? ['@type' => 'GeoCoordinates', 'latitude' => $partner['lat'], 'longitude' => $partner['lng']] : null, 'aggregateRating' => $partner['google_rating'] ? ['@type' => 'AggregateRating', 'ratingValue' => $partner['google_rating'], 'reviewCount' => $partner['google_pocet']] : null], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script><?php endif; ?>
 <?php if ($view === 'clanok'): ?><link rel="canonical" href="<?= NJ_WEB ?>/jogovne/<?= h($partner['slug']) ?>/clanky/<?= h($clanok['slug']) ?>"><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $clanok['nadpis'], 'description' => $clanok['perex'], 'datePublished' => $clanok['publikovane'], 'author' => ['@type' => 'Organization', 'name' => $partner['nazov']], 'publisher' => ['@type' => 'Organization', 'name' => 'najdijogu.sk']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script><?php endif; ?>
 </head><body class="jogovne-web">
@@ -90,7 +125,7 @@ $popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z
 <?php foreach ($zoznam as $p): ?>
 <a class="jog <?= nj_partner_aktivny($p) ? 'partner' : '' ?>" href="/jogovne/<?= h($p['slug']) ?>">
   <div class="foto"><?php if ($p['fotky']): ?><img src="/obrazky/jogovne/<?= h($p['fotky'][0]) ?>" alt="" loading="lazy"><?php else: ?><svg viewBox="0 0 112 112"><path d="M56 6c-24 0-40 17-40 39 0 28 40 60 40 60s40-32 40-60c0-22-16-39-40-39z" fill="#dfe8e2"/></svg><?php endif; ?></div>
-  <div class="info"><h3><?= h($p['nazov']) ?><?= nj_partner_aktivny($p) ? ' <span class="odznak">partner</span>' : '' ?></h3>
+  <div class="info"><h3><?= h($p['nazov']) ?><?= nj_partner_aktivny($p) ? ' <span class="odznak">partner</span>' : '' ?><?= $p['stav'] === 'nevlastnena' ? ' <span class="odznak neovereny" title="Profil sme pripravili z verejných zdrojov, jogovňa ho zatiaľ nespravuje">neoverený profil</span>' : '' ?></h3>
   <p class="meta"><?= h($p['mesto']) ?><?= $p['km'] !== null ? ' · ' . number_format($p['km'], 1, ',', '') . ' km' : '' ?><?= $p['google_rating'] ? ' · <b class="hviezdy">' . number_format((float)$p['google_rating'], 1, ',', '') . ' ★</b> <span class="tlm">(' . (int)$p['google_pocet'] . ')</span>' : '' ?></p>
   <p class="styly"><?= h(implode(' · ', array_slice($p['styly'], 0, 4))) ?></p>
   <?php if ($p['akcie']): ?><p class="akcia">🎁 <?= h($p['akcie'][0]['nazov']) ?></p><?php endif; ?></div>
@@ -105,6 +140,7 @@ $popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z
 <header><h1><?= h($partner['nazov']) ?><?= nj_partner_aktivny($partner) ? ' <span class="odznak">partner najdijogu</span>' : '' ?></h1>
 <p class="meta"><?= h($partner['adresa'] ?: $partner['mesto']) ?><?= $partner['google_rating'] ? ' · <b class="hviezdy">' . number_format((float)$partner['google_rating'], 1, ',', '') . ' ★</b> ' . (int)$partner['google_pocet'] . ' recenzií na Google' : '' ?></p>
 <p class="styly"><?= h(implode(' · ', $partner['styly'])) ?></p></header>
+<?php if ($partner['stav'] === 'nevlastnena'): ?><div class="karta prevziat-pas"><p><b>Neoverený profil.</b> Pripravili sme ho z verejných zdrojov (web jogovne, Google Mapy). Údaje si overte priamo v jogovni.</p><p><a class="btn primar" href="/jogovne/<?= h($partner['slug']) ?>/prevziat">Toto je moja jogovňa — prevziať profil zadarmo</a> <a class="btn" href="/jogovne/<?= h($partner['slug']) ?>/nahlasit">Nahlásiť chybu alebo odstrániť</a></p></div><?php endif; ?>
 <?php if ($partner['fotky']): ?><div class="galeria"><?php foreach ($partner['fotky'] as $f): ?><img src="/obrazky/jogovne/<?= h($f) ?>" alt="<?= h($partner['nazov']) ?>" loading="lazy"><?php endforeach; ?></div><?php endif; ?>
 <div class="dvojstlpec">
 <div>
@@ -134,6 +170,44 @@ $popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z
 <div class="telo"><?= $clanok['html'] ?></div>
 <footer class="karta" id="koniec-clanku"><b><?= h($partner['nazov']) ?></b> — <?= h($partner['mesto']) ?><?= $partner['google_rating'] ? ' · ' . number_format((float)$partner['google_rating'], 1, ',', '') . ' ★ Google' : '' ?><br><a class="btn primar" href="/jogovne/<?= h($partner['slug']) ?>" data-u="clanok_klik_jogovna">Pozrieť jogovňu a rozvrh</a></footer>
 </article>
+
+<?php elseif ($view === 'prevziat'): ?>
+<p><a href="/jogovne/<?= h($partner['slug']) ?>">‹ <?= h($partner['nazov']) ?></a></p>
+<h1>Prevziať profil <?= h($partner['nazov']) ?></h1>
+<?php if ($prevzatieOk): ?><div class="karta"><h2>Ďakujeme, žiadosť máme</h2><p>Overíme, že jogovňu zastupujete (zvyčajne do 1 pracovného dňa), a pošleme vám e-mailom odkaz na prihlásenie do Studia. Tam si doplníte fotky, rozvrh, ceny a ponuku pre nováčikov.</p></div>
+<?php elseif ($partner['stav'] !== 'nevlastnena'): ?><div class="karta"><p>Tento profil už jogovňa spravuje. Ak je to omyl, napíšte nám na <a href="mailto:info@najdijogu.sk">info@najdijogu.sk</a>.</p></div>
+<?php else: ?>
+<div class="dvojstlpec">
+<form method="post" class="formular karta"><?php if ($chyby): ?><div class="sprava chyba"><?= h(implode(' ', $chyby)) ?></div><?php endif; ?>
+<div class="dvojica"><label>Vaše meno <input name="meno" required maxlength="80" value="<?= h($_POST['meno'] ?? '') ?>"></label><label>Vzťah k jogovni <select name="rola"><option>majiteľ/ka</option><option>lektor/ka</option><option>recepcia alebo marketing</option></select></label></div>
+<div class="dvojica"><label>E-mail (bude vaše prihlásenie) <input name="email" type="email" required maxlength="120" value="<?= h($_POST['email'] ?? '') ?>"></label><label>Telefón (na overenie) <input name="telefon" maxlength="40" value="<?= h($_POST['telefon'] ?? '') ?>"></label></div>
+<label>Poznámka (nepovinné) <textarea name="sprava" rows="3" maxlength="600"><?= h($_POST['sprava'] ?? '') ?></textarea></label>
+<input name="web2" style="display:none" tabindex="-1" autocomplete="off">
+<label class="prepinac"><input type="checkbox" name="suhlas" value="1" required> Potvrdzujem, že jogovňu zastupujem, a súhlasím s <a href="/pravne/podmienky.html" target="_blank">podmienkami</a> a <a href="/pravne/ochrana-udajov.html" target="_blank">spracovaním údajov</a> na overenie.</label>
+<button class="btn primar">Poslať žiadosť (zadarmo)</button>
+<p class="drobne">Najrýchlejšie overíme e-mail z domény vášho webu<?= $partner['web'] ? ' (' . h(preg_replace('/^www\./', '', (string)parse_url($partner['web'], PHP_URL_HOST))) . ')' : '' ?>. Inak vám zavoláme.</p>
+</form>
+<aside class="karta"><h2>Po prevzatí zadarmo</h2><ul><li>Odznak overenej jogovne a opravy údajov kedykoľvek.</li><li>Fotky, popis, štýly, rozvrh, služby a ceny.</li><li>Ponuka pre nováčikov (napr. prvá lekcia zadarmo) priamo v zozname.</li><li>Štatistiky: koľko ľudí vás videlo a kliklo na web, telefón či rezerváciu.</li></ul><p class="drobne">Profil je zadarmo natrvalo. Platené balíky so zvýraznením si môžete zapnúť neskôr, ak budete chcieť.</p></aside>
+</div>
+<?php endif; ?>
+
+<?php elseif ($view === 'nahlasit'): ?>
+<p><a href="/jogovne/<?= h($partner['slug']) ?>">‹ <?= h($partner['nazov']) ?></a></p>
+<h1>Nahlásiť chybu alebo odstrániť profil</h1>
+<?php if ($nahlasenieOk): ?><div class="karta"><p>Ďakujeme. Nahlásenie vybavíme najneskôr do 30 dní, zvyčajne oveľa skôr.</p></div>
+<?php else: ?>
+<form method="post" class="formular karta"><?php if ($chyby): ?><div class="sprava chyba"><?= h(implode(' ', $chyby)) ?></div><?php endif; ?>
+<fieldset><legend>Čo sa deje</legend>
+<label class="prepinac"><input type="radio" name="typ" value="chyba" checked> Údaje sú nesprávne</label>
+<label class="prepinac"><input type="radio" name="typ" value="zatvorene"> Jogovňa už nefunguje</label>
+<label class="prepinac"><input type="radio" name="typ" value="odstranit"> Som zástupca jogovne a chcem profil odstrániť</label></fieldset>
+<label>Popis <textarea name="sprava" rows="4" maxlength="1000"><?= h($_POST['sprava'] ?? '') ?></textarea></label>
+<label>E-mail na odpoveď (nepovinné) <input name="email" type="email" maxlength="120" value="<?= h($_POST['email'] ?? '') ?>"></label>
+<input name="web2" style="display:none" tabindex="-1" autocomplete="off">
+<button class="btn primar">Odoslať</button>
+<p class="drobne">Ako s údajmi narábame: <a href="/pravne/ochrana-udajov.html#nevlastnene">ochrana údajov</a>.</p>
+</form>
+<?php endif; ?>
 
 <?php elseif ($view === 'pridat'): ?>
 <h1>Prihláste svoju jogovňu</h1>
