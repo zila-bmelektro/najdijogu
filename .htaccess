@@ -15,6 +15,8 @@ RewriteRule ^joga/([a-z0-9-]+)/?$ jogovne/index.php?c=mesto/$1 [L,QSA]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 # studio je subdoména (sub/studio → symlink na web/studio); z hlavnej domény sem nikto nechodí
 RewriteRule ^studio/ - [F]
+# vývojárske nástroje (deploy-server.php, generátory) nie sú pre web; CRON spúšťa kópiu v sub/deploy.php mimo docrootu, nie cez HTTP
+RewriteRule ^nastroje/ - [F]
 
 # bezpečnostné hlavičky (M-BEZPECNOST vrstva A)
 <IfModule mod_headers.c>
