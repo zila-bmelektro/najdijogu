@@ -20,7 +20,7 @@ if ($view === 'pridat' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     nj_rate_limit('registracia', 5, 3600);
     if (!empty($_POST['web2'])) exit('ok'); // honeypot
     $z = fn($k, $m = 200) => mb_substr(trim((string)($_POST[$k] ?? '')), 0, $m);
-    $d = ['nazov' => $z('nazov', 80), 'email' => mb_strtolower($z('email', 120)), 'telefon' => $z('telefon', 40), 'web' => $z('web', 200), 'mesto' => $z('mesto', 60), 'adresa' => $z('adresa', 160), 'popis' => $z('popis', 1500), 'styly' => array_values(array_intersect(NJ_STYLY, (array)($_POST['styly'] ?? [])))];
+    $d = ['nazov' => $z('nazov', 80), 'email' => mb_strtolower($z('email', 120)), 'telefon' => $z('telefon', 40), 'web' => $z('web', 200), 'mesto' => $z('mesto', 60), 'adresa' => $z('adresa', 160), 'popis' => $z('popis', 1500), 'styly' => nj_styly_z_formulara($_POST)];
     if (mb_strlen($d['nazov']) < 2) $chyby[] = 'Napíšte názov jogovne.';
     if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL)) $chyby[] = 'Napíšte platný e-mail.';
     if (mb_strlen($d['mesto']) < 2) $chyby[] = 'Napíšte mesto.';
@@ -31,14 +31,14 @@ if ($view === 'pridat' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $p = nj_novy_partner($d);
         $tok = bin2hex(random_bytes(12)); nj_uprav('reg_tokeny', fn($t) => $t + [$tok => ['partner' => $p['id'], 'do' => time() + 7 * 86400]]);
         nj_audit('registracia', ['partner' => $p['id'], 'detail' => $p['nazov'] . ' · ' . $p['mesto']]);
-        nj_email($d['email'], 'najdijogu: dokončite registráciu jogovne ' . $d['nazov'], '<p>Ďakujeme! Jogovňa <b>' . h($d['nazov']) . '</b> je zapísaná. Registráciu dokončíte prihlásením cez Google (stačí kliknúť a vybrať účet):</p><p><a href="' . NJ_STUDIO . '/api/registracia.php?t=' . $tok . '" style="display:inline-block;background:#1f6f5a;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600">Dokončiť registráciu</a></p><p>Potom si v Studiu doplníte popis, fotky, služby a ceny. Profil zverejníme po krátkej kontrole (do 1 pracovného dňa).</p><p style="color:#5d6963;font-size:13px">Odkaz platí 7 dní. Ak ste jogovňu neprihlasovali vy, tento e-mail ignorujte.</p>');
+        nj_email($d['email'], 'najdijogu: dokončite registráciu jogovne ' . $d['nazov'], '<p>Ďakujeme! Jogovňa <b>' . h($d['nazov']) . '</b> je zapísaná. Registráciu dokončíte jedným klikom — overíme tým e-mail a rovno vás prihlásime do Studia:</p><p><a href="' . NJ_STUDIO . '/api/registracia.php?t=' . $tok . '" style="display:inline-block;background:#1f6f5a;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:600">Dokončiť registráciu</a></p><p>Potom si v Studiu doplníte popis, fotky, služby a ceny. Profil zverejníme po krátkej kontrole (do 1 pracovného dňa).</p><p style="color:#5d6963;font-size:13px">Odkaz platí 7 dní. Ak ste jogovňu neprihlasovali vy, tento e-mail ignorujte.</p>');
         nj_email(NJ_ADMINI[0], 'najdijogu: nová jogovňa — ' . $d['nazov'] . ' (' . $d['mesto'] . ')', '<p>' . h($d['nazov']) . ', ' . h($d['mesto']) . ', ' . h($d['email']) . '</p><p><a href="' . NJ_STUDIO . '/?p=admin_partner&id=' . $p['id'] . '">Otvoriť v admine</a></p>');
         $odoslane = true;
     }
 }
 /* ---- zoznam: poloha + filtre ---- */
 $lat = isset($_GET['lat']) ? (float)$_GET['lat'] : null; $lng = isset($_GET['lng']) ? (float)$_GET['lng'] : null;
-$okruh = max(2, min(200, (int)($_GET['km'] ?? 25))); $styl = in_array($_GET['styl'] ?? '', NJ_STYLY, true) ? $_GET['styl'] : ''; $minR = (float)($_GET['min'] ?? 0); $radenie = $_GET['r'] ?? 'vzdialenost'; $mestoQ = mb_strtolower(trim((string)($_GET['mesto'] ?? '')));
+$okruh = max(2, min(200, (int)($_GET['km'] ?? 25))); $stylyVsetky = nj_styly_vsetky(); $styl = in_array($_GET['styl'] ?? '', $stylyVsetky, true) ? $_GET['styl'] : ''; $minR = (float)($_GET['min'] ?? 0); $radenie = $_GET['r'] ?? 'vzdialenost'; $mestoQ = mb_strtolower(trim((string)($_GET['mesto'] ?? '')));
 $zoznam = [];
 if ($view === 'zoznam') {
     foreach (nj_partneri() as $p) {
@@ -52,7 +52,7 @@ if ($view === 'zoznam') {
         $zoznam[] = $p;
     }
     usort($zoznam, function ($a, $b) use ($radenie) {
-        $pa = nj_partner_aktivny($a) ? 1 : 0; $pb = nj_partner_aktivny($b) ? 1 : 0; if ($pa !== $pb) return $pb <=> $pa; // partneri hore
+        $pa = nj_partner_poradie($a); $pb = nj_partner_poradie($b); if ($pa !== $pb) return $pb <=> $pa; // Pro (top pozícia) > Partner 12 > listing
         if ($radenie === 'hodnotenie') return $b['skore'] <=> $a['skore'];
         if ($a['km'] !== null && $b['km'] !== null) return $a['km'] <=> $b['km'];
         return strcmp($a['nazov'], $b['nazov']);
@@ -80,7 +80,7 @@ $popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z
   <button type="button" class="btn primar" id="btn-poloha"><?= $lat ? '📍 moja poloha' : '📍 Použiť moju polohu' ?></button>
   <input name="mesto" value="<?= h($mestoQ) ?>" placeholder="alebo mesto…" class="pole">
   <select name="km" class="pole"><?php foreach ([5, 10, 25, 50, 100, 200] as $k): ?><option value="<?= $k ?>" <?= $k === $okruh ? 'selected' : '' ?>>do <?= $k ?> km</option><?php endforeach; ?></select>
-  <select name="styl" class="pole"><option value="">všetky štýly</option><?php foreach (NJ_STYLY as $s): ?><option <?= $s === $styl ? 'selected' : '' ?>><?= h($s) ?></option><?php endforeach; ?></select>
+  <select name="styl" class="pole"><option value="">všetky štýly</option><?php foreach ($stylyVsetky as $s): ?><option <?= $s === $styl ? 'selected' : '' ?>><?= h($s) ?></option><?php endforeach; ?></select>
   <select name="min" class="pole"><option value="0">akékoľvek hodnotenie</option><option value="4" <?= $minR == 4 ? 'selected' : '' ?>>4,0 ★ a viac</option><option value="4.5" <?= $minR == 4.5 ? 'selected' : '' ?>>4,5 ★ a viac</option></select>
   <select name="r" class="pole"><option value="vzdialenost" <?= $radenie === 'vzdialenost' ? 'selected' : '' ?>>najbližšie</option><option value="hodnotenie" <?= $radenie === 'hodnotenie' ? 'selected' : '' ?>>najlepšie hodnotené</option></select>
   <button class="btn">Hľadať</button>
@@ -146,12 +146,13 @@ $popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z
 <div class="dvojica"><label>E-mail (bude vaše prihlásenie) <input name="email" type="email" required maxlength="120" value="<?= h($_POST['email'] ?? '') ?>"></label><label>Telefón <input name="telefon" maxlength="40" value="<?= h($_POST['telefon'] ?? '') ?>"></label></div>
 <label>Web <input name="web" maxlength="200" placeholder="https://" value="<?= h($_POST['web'] ?? '') ?>"></label>
 <input name="web2" style="display:none" tabindex="-1" autocomplete="off">
-<fieldset><legend>Štýly jogy</legend><div class="chipy"><?php foreach (NJ_STYLY as $s): ?><label class="chip"><input type="checkbox" name="styly[]" value="<?= h($s) ?>" <?= in_array($s, (array)($_POST['styly'] ?? []), true) ? 'checked' : '' ?>> <?= h($s) ?></label><?php endforeach; ?></div></fieldset>
+<fieldset><legend>Štýly jogy</legend><div class="chipy"><?php foreach (NJ_STYLY as $s): ?><label class="chip"><input type="checkbox" name="styly[]" value="<?= h($s) ?>" <?= in_array($s, (array)($_POST['styly'] ?? []), true) ? 'checked' : '' ?>> <?= h($s) ?></label><?php endforeach; ?></div>
+<label class="styl-iny" style="margin:10px 0 2px">Iný štýl (nie je v zozname? napíšte ho, viac oddeľte čiarkou) <input name="styl_iny" maxlength="100" placeholder="napr. Jin-jang joga, Aerial joga" value="<?= h($_POST['styl_iny'] ?? '') ?>"></label></fieldset>
 <label>Pár viet o jogovni <textarea name="popis" rows="4" maxlength="1500"><?= h($_POST['popis'] ?? '') ?></textarea></label>
-<label class="prepinac"><input type="checkbox" name="suhlas" value="1" required> Súhlasím so zverejnením profilu jogovne na najdijogu.sk, so spracovaním kontaktných údajov na účely registrácie (<a href="/pravne/ochrana-udajov.html" target="_blank">ochrana údajov</a>) a s <a href="/pravne/podmienky.html" target="_blank">podmienkami používania</a>.</label>
+<label class="prepinac"><input type="checkbox" name="suhlas" value="1" required> <span>Súhlasím so zverejnením profilu jogovne na najdijogu.sk, so spracovaním kontaktných údajov na účely registrácie (<a href="/pravne/ochrana-udajov.html" target="_blank">ochrana údajov</a>) a s <a href="/pravne/podmienky.html" target="_blank">podmienkami používania</a>.</span></label>
 <button class="btn primar">Prihlásiť jogovňu (zadarmo)</button>
 </form>
-<aside class="karta"><h2>Čo získate</h2><ul><li><b>Zadarmo:</b> profil jogovne v zozname podľa okolia, hodnotenie z Google, odkaz na web a rezervácie.</li><li><b>Partner 12 (24 €/mes., 288 €/rok):</b> zvýraznenie, služby a cenník, akcie, 4 AI články mesačne pod vašou hlavičkou, štatistiky zobrazení a klikov, recenzie z Google, 20 účtov Plus pre klientov.</li><li><b>Partner Pro (49 €/mes.):</b> + vlastná sekvencia v appke, top pozícia v meste, videá na siete.</li></ul><p class="drobne">Bez viazanosti po uplynutí 12 mesiacov — profil ostáva ako bezplatný listing. Ceny bez DPH.</p></aside>
+<aside class="karta"><h2>Čo získate</h2><ul><li><b>Zadarmo:</b> profil jogovne v zozname podľa okolia, hodnotenie z Google, odkaz na web a rezervácie.</li><li><b>Partner (19 €/mes. alebo 190 €/rok):</b> zvýraznenie v zozname, služby a cenník, akcie, 4 AI články mesačne pod vašou hlavičkou (zadáte, upravíte a zverejníte sami), štatistiky zobrazení a klikov, recenzie z Google.</li><li><b>Partner Pro (39 €/mes. alebo 390 €/rok):</b> + top pozícia v meste, 8 AI článkov mesačne, prednostná podpora.</li></ul><p class="drobne">Bez viazanosti — po skončení obdobia profil ostáva ako bezplatný listing. Ceny bez DPH.</p></aside>
 </div>
 <?php endif; ?>
 

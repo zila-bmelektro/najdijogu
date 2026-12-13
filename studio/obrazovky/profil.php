@@ -5,7 +5,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $partner['nazov'] = $z('nazov', 80) ?: $partner['nazov'];
     foreach (['telefon' => 40, 'web' => 200, 'rezervacie_url' => 200, 'mesto' => 60, 'adresa' => 160, 'hodiny' => 400, 'instagram' => 120, 'facebook' => 120] as $k => $m) $partner[$k] = $z($k, $m);
     $partner['popis'] = $z('popis', 2500);
-    $partner['styly'] = array_values(array_intersect(NJ_STYLY, (array)($_POST['styly'] ?? [])));
+    $partner['styly'] = nj_styly_z_formulara($_POST);
     foreach (['web', 'rezervacie_url', 'instagram', 'facebook'] as $k) if ($partner[$k] && !preg_match('~^https?://~', $partner[$k])) $partner[$k] = 'https://' . $partner[$k];
     $lat = (float)($_POST['lat'] ?? 0); $lng = (float)($_POST['lng'] ?? 0);
     if ($lat && $lng) { $partner['lat'] = $lat; $partner['lng'] = $lng; }
@@ -40,7 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <label>Adresa (ulica, číslo, PSČ, mesto) <input name="adresa" id="adresa" value="<?= h($partner['adresa']) ?>" maxlength="160"> <button type="button" class="btn mini" id="btn-geokod">Nájsť na mape</button> <span id="geo-stav" class="drobne"><?= $partner['lat'] ? 'poloha: ' . round($partner['lat'], 4) . ', ' . round($partner['lng'], 4) : 'poloha ešte nie je určená — bez nej sa jogovňa nezobrazí vo vyhľadávaní podľa okolia' ?></span></label>
 <input type="hidden" name="lat" id="lat" value="<?= h((string)$partner['lat']) ?>"><input type="hidden" name="lng" id="lng" value="<?= h((string)$partner['lng']) ?>">
 <label>Popis (čo u vás človek nájde, pre koho, atmosféra) <textarea name="popis" rows="6" maxlength="2500"><?= h($partner['popis']) ?></textarea></label>
-<fieldset><legend>Štýly jogy</legend><div class="chipy"><?php foreach (NJ_STYLY as $s): ?><label class="chip"><input type="checkbox" name="styly[]" value="<?= h($s) ?>" <?= in_array($s, $partner['styly'], true) ? 'checked' : '' ?>> <?= h($s) ?></label><?php endforeach; ?></div></fieldset>
+<fieldset><legend>Štýly jogy</legend><div class="chipy"><?php foreach (NJ_STYLY as $s): ?><label class="chip"><input type="checkbox" name="styly[]" value="<?= h($s) ?>" <?= in_array($s, $partner['styly'], true) ? 'checked' : '' ?>> <?= h($s) ?></label><?php endforeach; ?></div>
+<label style="margin:10px 0 2px">Iný štýl (nie je v zozname? napíšte ho, viac oddeľte čiarkou, max 3) <input name="styl_iny" maxlength="100" value="<?= h(nj_styly_vlastne($partner['styly'])) ?>" placeholder="napr. Aerial joga, Jin-jang joga"></label></fieldset>
 <div class="dvojica">
   <label>Telefón <input name="telefon" value="<?= h($partner['telefon']) ?>" maxlength="40"></label>
   <label>Web <input name="web" value="<?= h($partner['web']) ?>" maxlength="200" placeholder="https://"></label>

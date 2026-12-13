@@ -29,10 +29,10 @@ function nj_gopay_api(string $metoda, string $cesta, ?array $json = null): array
     return is_array($d) ? $d : ['error' => 'odpoved'];
 }
 /* Vytvorí objednávku + platbu. Vráti gw_url (presmerovanie na bránu) alebo null. */
-function nj_gopay_zaplat(array $partner, string $balik): ?string {
-    $cena = NJ_BALIKY[$balik]['cena']; $centy = $cena * 100;
-    $obj = ['id' => 'o' . date('ymd') . substr(bin2hex(random_bytes(3)), 0, 4), 'partner' => $partner['id'], 'balik' => $balik, 'suma' => $cena, 'stav' => 'caka_gopay', 'sposob' => 'gopay', 'vytvorene' => date('c')];
-    $nazov = 'najdijogu.sk - ' . NJ_BALIKY[$balik]['nazov'] . ' (12 mesiacov)';
+function nj_gopay_zaplat(array $partner, string $balik, int $mesiace = 12): ?string {
+    $mesiace = $mesiace === 1 ? 1 : 12; $cena = nj_cena($balik, $mesiace); $centy = $cena * 100;
+    $obj = ['id' => 'o' . date('ymd') . substr(bin2hex(random_bytes(3)), 0, 4), 'partner' => $partner['id'], 'balik' => $balik, 'mesiace' => $mesiace, 'suma' => $cena, 'stav' => 'caka_gopay', 'sposob' => 'gopay', 'vytvorene' => date('c')];
+    $nazov = 'najdijogu.sk - ' . NJ_BALIKY[$balik]['nazov'] . ' (' . nj_obdobie($mesiace) . ')';
     $d = nj_gopay_api('POST', '/payments/payment', [
         'payer' => ['contact' => ['email' => $partner['email']]],
         'target' => ['type' => 'ACCOUNT', 'goid' => (int)nj_tajomstvo('gopay_goid')],
@@ -56,7 +56,7 @@ function nj_gopay_over(string $gopayId): ?string {
         $prvy = false;
         nj_uprav('objednavky', function ($all) use ($obj, &$prvy) { if (($all[$obj['id']]['stav'] ?? '') !== 'zaplatene') { $all[$obj['id']]['stav'] = 'zaplatene'; $all[$obj['id']]['zaplatene'] = date('c'); $prvy = true; } return $all; });
         if ($prvy) {
-            nj_aktivuj_balik($obj['partner'], $obj['balik'], 'gopay:' . $gopayId);
+            nj_aktivuj_balik($obj['partner'], $obj['balik'], 'gopay:' . $gopayId, (int)($obj['mesiace'] ?? 12));
             $p = nj_partner($obj['partner']);
             nj_email(NJ_ADMINI[0], 'najdijogu: GoPay úhrada — ' . ($p['nazov'] ?? '?'), '<p>' . h($p['nazov'] ?? '?') . ' zaplatil ' . NJ_BALIKY[$obj['balik']]['nazov'] . ' (' . (int)$obj['suma'] . ' €) cez GoPay, platba ' . $gopayId . (nj_gopay_ostra() ? '' : ' <b>(sandbox — test)</b>') . '. Vystaviť faktúru.</p>');
         }
