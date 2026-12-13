@@ -9,6 +9,10 @@ RewriteRule ^jogovne/?$ jogovne/index.php [L,QSA]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^jogovne/(.+)$ jogovne/index.php?c=$1 [L,QSA]
 RewriteRule ^pre-jogovne/?$ jogovne/index.php?c=pridat [L,QSA]
+# stránka mesta: /joga/banska-bystrica → zoznam jogovní v meste (SEO)
+RewriteRule ^joga/([a-z0-9-]+)/?$ jogovne/index.php?c=mesto/$1 [L,QSA]
+# dynamická sitemap (jogovne, mestá, články + statické stránky zo seo-stranky.json)
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
 # studio je subdoména (sub/studio → symlink na web/studio); z hlavnej domény sem nikto nechodí
 RewriteRule ^studio/ - [F]
 
@@ -27,6 +31,13 @@ RewriteRule ^studio/ - [F]
     Header set Cache-Control "max-age=2592000"
   </FilesMatch>
 </IfModule>
+
+# kompresia textových súborov (rýchlejšie načítanie, Core Web Vitals)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript application/json application/ld+json image/svg+xml application/manifest+json
+</IfModule>
+AddType text/plain .txt
+AddCharset UTF-8 .txt .xml .json
 
 AddType audio/mpeg .mp3
 AddType image/svg+xml .svg
