@@ -1,0 +1,27 @@
+/* statické stránky zostáv a ásan (generuje nastroje/seo-generuj.mjs) */
+.sw{max-width:1000px;margin:0 auto;padding:8px 24px 48px}
+.sw h1{font-size:clamp(1.7rem,4vw,2.6rem)}.sw h1 .san{display:block;font-size:.55em;color:var(--tlmene);font-style:italic;font-weight:400;margin-top:.2em}
+.sw h2{margin-top:1.6em}.sw .perex{max-width:68ch}.tlm{color:var(--tlmene);font-size:.9em}
+.omrvinky{font-size:.85rem;color:var(--tlmene);margin:0 0 14px}.omrvinky a{color:var(--tlmene)}
+.sw-hlava{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:28px;align-items:center;margin-bottom:8px}
+.fig{width:150px;height:auto;flex:none;background:var(--papier);border-radius:12px}.fig.velka{width:100%;box-shadow:var(--tien)}
+.fig .zem{stroke:#d9d2c3;stroke-width:2}.fig .rekv{fill:none;stroke:#1f6f5a;stroke-width:3;stroke-linecap:round;opacity:.35}
+.fig .telo{fill:none;stroke:#1f6f5a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.fig .telo .vzadu{opacity:.5;stroke-width:4}.fig circle{fill:#1f6f5a;stroke:none}
+.fakty{list-style:none;padding:0;margin:12px 0;display:grid;gap:4px;font-size:.95rem}
+.sw .akcie{margin:16px 0}.vysl{margin:0 0 8px;color:var(--tlmene)}
+.sw .upoz{background:#fbf3e2;border-left:4px solid var(--okr);padding:10px 14px;border-radius:8px;font-size:.92rem}.pre{font-size:.95rem}
+.kroky,.kroky ol{list-style:none;padding:0;margin:0;display:grid;gap:10px}.kroky{counter-reset:k}
+.krok{display:flex;gap:14px;align-items:center;background:var(--papier);border-radius:12px;padding:8px 14px 8px 8px;box-shadow:0 2px 10px rgba(20,40,30,.05)}
+.krok p{margin:2px 0}.krok-sk{font-weight:600}.krok-meta,.krok-tip{font-size:.88rem;color:var(--tlmene)}.krok-tip{font-style:italic}
+.sw .dych{display:inline-block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-right:6px;background:#e9e4d6;color:var(--text);vertical-align:middle}
+.sw .dych.in{background:#dcefe6;color:#1f6f5a}.sw .dych.out{background:#f4e6d6;color:#8a5526}
+.skupina{border:2px dashed #d9d2c3;border-radius:14px;padding:10px}.skup-h{margin:0 0 8px;font-weight:700;color:var(--zelena)}
+.chipy-odkazy{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}.chipy-odkazy a{display:inline-block;background:var(--papier);border:1px solid #d9d2c3;border-radius:999px;padding:6px 14px;text-decoration:none}
+.sw-karty{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.sw-karta{display:flex;gap:12px;align-items:center;background:var(--papier);border-radius:var(--r);box-shadow:var(--tien);padding:10px;text-decoration:none;color:var(--text)}
+.sw-karta .fig{width:110px;background:#f6f3ea}.sw-karta>span{display:grid;gap:2px}.sw-karta .opis{font-size:.85rem;color:var(--tlmene)}
+.pozy{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:18px 0}.pozy figure{margin:0;text-align:center;font-size:.85rem;color:var(--tlmene)}.pozy .fig{width:100%}
+.pohyb li{margin:4px 0}
+.slovnik{width:100%;border-collapse:collapse;background:var(--papier);border-radius:12px;overflow:hidden;font-size:.95rem}.slovnik th,.slovnik td{padding:8px 12px;text-align:left;border-bottom:1px solid #ece6d8;vertical-align:top}.slovnik th{background:#efe9db}
+@media (max-width:700px){.sw-hlava{grid-template-columns:1fr}.sw-hlava .fig.velka{max-width:340px}.krok .fig{width:96px}.slovnik td:nth-child(3),.slovnik th:nth-child(3){display:none}.hlavicka{flex-wrap:wrap;gap:8px}.hlavicka-nav a{margin:0 12px 0 0}}
+a.logo{text-decoration:none;color:inherit}

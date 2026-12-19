@@ -1,11 +1,13 @@
 <?php
 /* najdijogu.sk/jogovne/ — verejný adresár: zoznam podľa polohy + profil + články + registrácia.
-   Cesty (cez .htaccess): /jogovne/ · /jogovne/pridat · /jogovne/<slug> · /jogovne/<slug>/clanky/<clanok> · /jogovne/udalost (POST štatistika) */
+   Cesty (cez .htaccess): /jogovne/ · /jogovne/pridat · /jogovne/<slug> · /jogovne/<slug>/clanky/<clanok> · /jogovne/udalost (POST štatistika)
+   · /joga/<mesto> (= ?c=mesto/<mesto>, stránka mesta pre SEO; len mestá so schválenou jogovňou, inak 404) */
 require __DIR__ . '/../studio/lib/jadro.php';
 $cesta = trim((string)($_GET['c'] ?? ''), '/'); $casti = $cesta === '' ? [] : explode('/', $cesta);
 $view = 'zoznam'; $partner = null; $clanok = null;
 if (($casti[0] ?? '') === 'pridat') $view = 'pridat';
 elseif (($casti[0] ?? '') === 'udalost') $view = 'udalost';
+elseif (($casti[0] ?? '') === 'mesto' && !empty($casti[1])) $view = 'mesto';
 elseif ($casti) { $partner = nj_partner_podla_slugu($casti[0]); if (!$partner || !in_array($partner['stav'], ['schvalena', 'nevlastnena'], true)) { http_response_code(404); $view = '404'; } elseif (in_array($casti[1] ?? '', ['prevziat', 'nahlasit'], true)) { $view = $casti[1]; } elseif (($casti[1] ?? '') === 'clanky' && !empty($casti[2])) { foreach (nj_clanky($partner['id']) as $c) if ($c['slug'] === $casti[2] && $c['stav'] === 'publikovany') $clanok = $c; $view = $clanok ? 'clanok' : '404'; if (!$clanok) http_response_code(404); } else $view = 'profil'; }
 
 /* ---- štatistika (POST z prehliadača, bez cookies; kokpit sa nepočíta) ---- */
@@ -93,21 +95,66 @@ if ($view === 'zoznam') {
     });
     foreach ($zoznam as $p) nj_stat_zapis($p['id'], 'zobrazenie_v_zozname');
 }
+/* ---- mestá: stránka /joga/<mesto> + odkazy „Joga podľa mesta“ (len mestá so schválenou jogovňou) ---- */
+$mesta = [];
+foreach (nj_partneri() as $p) if (in_array($p['stav'], ['schvalena', 'nevlastnena'], true) && !empty($p['mesto'])) { $m = nj_slug($p['mesto']); $mesta[$m]['nazov'] = $mesta[$m]['nazov'] ?? $p['mesto']; $mesta[$m]['pocet'] = ($mesta[$m]['pocet'] ?? 0) + 1; }
+uasort($mesta, fn($a, $b) => [$b['pocet'], $a['nazov']] <=> [$a['pocet'], $b['nazov']]);
+$mestoSlug = $view === 'mesto' ? preg_replace('/[^a-z0-9-]/', '', $casti[1]) : ''; $mestoNazov = $mesta[$mestoSlug]['nazov'] ?? '';
+if ($view === 'mesto') {
+    if (!$mestoNazov) { http_response_code(404); $view = '404'; }
+    else {
+        foreach (nj_partneri() as $p) if (in_array($p['stav'], ['schvalena', 'nevlastnena'], true) && nj_slug($p['mesto'] ?? '') === $mestoSlug) { $p['km'] = null; $p['skore'] = ($p['google_rating'] ?? 0) * log(1 + ($p['google_pocet'] ?? 0)); $zoznam[] = $p; }
+        usort($zoznam, fn($a, $b) => [nj_partner_aktivny($b) ? 1 : 0, $b['skore']] <=> [nj_partner_aktivny($a) ? 1 : 0, $a['skore']]);
+        foreach ($zoznam as $p) nj_stat_zapis($p['id'], 'zobrazenie_v_zozname');
+    }
+}
 if ($view === 'profil') nj_stat_zapis($partner['id'], 'zobrazenie_profilu');
 if ($view === 'clanok') nj_stat_zapis($partner['id'], 'clanok_zobrazenie', $clanok['id']);
-$titul = ['zoznam' => 'Jogovne v tvojom okolí', 'pridat' => 'Prihlásiť jogovňu', 'prevziat' => 'Prevziať profil ' . ($partner['nazov'] ?? ''), 'nahlasit' => 'Nahlásiť chybu · ' . ($partner['nazov'] ?? ''), 'profil' => $partner['nazov'] ?? '', 'clanok' => $clanok['nadpis'] ?? '', '404' => 'Nenašli sme'][$view];
-$popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z Google. Kurzy pre začiatočníkov, Mysore, skupinové lekcie na Slovensku a v Česku.', 'pridat' => 'Prihláste svoju jogovňu na najdijogu.sk — bezplatný profil, hodnotenie z Google, články a štatistiky.', 'profil' => $partner ? mb_substr($partner['popis'] ?: ($partner['nazov'] . ', ' . $partner['mesto']), 0, 155) : '', 'clanok' => $clanok['meta'] ?? '', '404' => ''][$view] ?? '';
+$titul = ['zoznam' => 'Jogovne v tvojom okolí: jogové štúdiá na Slovensku a v Česku', 'pridat' => 'Prihlásiť jogovňu zadarmo', 'mesto' => 'Joga ' . $mestoNazov . ': jogovne a lekcie jogy', 'prevziat' => 'Prevziať profil ' . ($partner['nazov'] ?? ''), 'nahlasit' => 'Nahlásiť chybu · ' . ($partner['nazov'] ?? ''), 'profil' => ($partner['nazov'] ?? '') . ($partner ? ' – joga ' . $partner['mesto'] : ''), 'clanok' => $clanok['nadpis'] ?? '', '404' => 'Nenašli sme'][$view];
+$popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z Google. Kurzy pre začiatočníkov, Mysore, skupinové lekcie na Slovensku a v Česku.', 'pridat' => 'Prihláste svoju jogovňu na najdijogu.sk — bezplatný profil, hodnotenie z Google, články a štatistiky.', 'mesto' => 'Kde cvičiť jogu v meste ' . $mestoNazov . ': ' . count($zoznam) . ' ' . (count($zoznam) === 1 ? 'jogovňa' : (count($zoznam) < 5 ? 'jogovne' : 'jogovní')) . ' so štýlmi, hodnotením z Google, cenami a kontaktom.', 'profil' => $partner ? mb_substr($partner['popis'] ?: ($partner['nazov'] . ', ' . $partner['mesto']), 0, 155) : '', 'clanok' => $clanok['meta'] ?? '', '404' => ''][$view] ?? '';
+/* ---- SEO: canonical, robots, Open Graph, JSON-LD ---- */
+$filtrovane = (bool)array_intersect(array_keys($_GET), ['lat', 'lng', 'mesto', 'km', 'styl', 'min', 'r']);
+$kanon = ['zoznam' => '/jogovne/', 'pridat' => '/jogovne/pridat', 'mesto' => '/joga/' . $mestoSlug, 'profil' => '/jogovne/' . ($partner['slug'] ?? ''), 'clanok' => '/jogovne/' . ($partner['slug'] ?? '') . '/clanky/' . ($clanok['slug'] ?? ''), '404' => null][$view] ?? null;
+$robots = ($view === '404' || $filtrovane || in_array($view, ['prevziat', 'nahlasit'], true)) ? 'noindex,follow' : 'index,follow,max-image-preview:large';
+$ogObr = ($partner && $partner['fotky']) ? NJ_WEB . '/obrazky/jogovne/' . rawurlencode($partner['fotky'][0]) : NJ_WEB . '/og/najdijogu.png';
+$omrv = function (array $z) { $z = array_values($z); return ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn($i, $x) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $x[0], 'item' => NJ_WEB . $x[1]], array_keys($z), $z)]; };
+$polozka = fn(array $p, int $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => NJ_WEB . '/jogovne/' . $p['slug'], 'name' => $p['nazov']];
+$ld = [];
+if ($view === 'zoznam' && !$filtrovane) $ld[] = ['@type' => 'CollectionPage', 'name' => $titul, 'url' => NJ_WEB . '/jogovne/', 'inLanguage' => 'sk', 'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => array_map($polozka, $zoznam, array_keys($zoznam))]];
+if ($view === 'mesto') { $ld[] = ['@type' => 'CollectionPage', 'name' => $titul, 'url' => NJ_WEB . $kanon, 'inLanguage' => 'sk', 'about' => ['@type' => 'City', 'name' => $mestoNazov], 'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => array_map($polozka, $zoznam, array_keys($zoznam))]]; $ld[] = $omrv([['najdijogu.sk', '/'], ['Jogovne', '/jogovne/'], ['Joga ' . $mestoNazov, $kanon]]); }
+if ($view === 'profil') {
+    /* hodnotenie z Google sa do schema.org NEdáva: Google zakazuje značkovať hodnotenia prevzaté z iného webu (review snippet guidelines) */
+    $ld[] = array_filter(['@type' => 'ExerciseGym', '@id' => NJ_WEB . $kanon . '#jogovna', 'name' => $partner['nazov'], 'url' => NJ_WEB . $kanon, 'description' => mb_substr($partner['popis'] ?? '', 0, 500) ?: null, 'telephone' => $partner['telefon'] ?: null,
+        'image' => $partner['fotky'] ? array_map(fn($f) => NJ_WEB . '/obrazky/jogovne/' . rawurlencode($f), $partner['fotky']) : null,
+        'address' => ['@type' => 'PostalAddress', 'streetAddress' => $partner['adresa'] ?: null, 'addressLocality' => $partner['mesto'], 'addressCountry' => $partner['krajina'] ?? 'SK'],
+        'geo' => $partner['lat'] ? ['@type' => 'GeoCoordinates', 'latitude' => $partner['lat'], 'longitude' => $partner['lng']] : null,
+        'sameAs' => array_values(array_filter([$partner['web'] ?? '', $partner['instagram'] ?? '', $partner['facebook'] ?? ''])) ?: null,
+        'hasMap' => $partner['google_place_id'] ? 'https://www.google.com/maps/place/?q=place_id:' . $partner['google_place_id'] : null,
+        'keywords' => $partner['styly'] ? implode(', ', $partner['styly']) : null,
+        'makesOffer' => $partner['sluzby'] ? array_map(fn($x) => ['@type' => 'Offer', 'name' => $x['nazov'], 'description' => ($x['popis'] ?? '') ?: null, 'priceSpecification' => ['@type' => 'PriceSpecification', 'description' => $x['cena'] ?? '']], $partner['sluzby']) : null]);
+    $ld[] = $omrv([['najdijogu.sk', '/'], ['Jogovne', '/jogovne/']] + ($partner['mesto'] && isset($mesta[nj_slug($partner['mesto'])]) ? [2 => ['Joga ' . $partner['mesto'], '/joga/' . nj_slug($partner['mesto'])]] : []) + [3 => [$partner['nazov'], $kanon]]);
+}
+if ($view === 'clanok') {
+    $ld[] = array_filter(['@type' => 'Article', 'headline' => $clanok['nadpis'], 'description' => $clanok['perex'], 'url' => NJ_WEB . $kanon, 'mainEntityOfPage' => NJ_WEB . $kanon, 'inLanguage' => 'sk', 'datePublished' => $clanok['publikovane'], 'dateModified' => $clanok['upravene'] ?? $clanok['publikovane'], 'image' => $ogObr,
+        'author' => ['@type' => 'Organization', 'name' => $partner['nazov'], 'url' => NJ_WEB . '/jogovne/' . $partner['slug']], 'publisher' => ['@type' => 'Organization', 'name' => 'najdijogu.sk', 'url' => NJ_WEB . '/', 'logo' => ['@type' => 'ImageObject', 'url' => NJ_WEB . '/logo/najdijogu-znak.svg']]]);
+    $ld[] = $omrv([['najdijogu.sk', '/'], ['Jogovne', '/jogovne/'], [$partner['nazov'], '/jogovne/' . $partner['slug']], [$clanok['nadpis'], $kanon]]);
+}
 ?><!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h($titul) ?> · najdijogu.sk</title><meta name="description" content="<?= h($popisMeta) ?>">
 <link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css">
-<?php if (in_array($view, ['prevziat', 'nahlasit'], true)): ?><meta name="robots" content="noindex"><?php endif; ?>
-<?php if ($view === 'profil'): ?><link rel="canonical" href="<?= NJ_WEB ?>/jogovne/<?= h($partner['slug']) ?>"><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'ExerciseGym', 'name' => $partner['nazov'], 'url' => NJ_WEB . '/jogovne/' . $partner['slug'], 'telephone' => $partner['telefon'], 'address' => ['@type' => 'PostalAddress', 'streetAddress' => $partner['adresa'], 'addressLocality' => $partner['mesto'], 'addressCountry' => 'SK'], 'geo' => $partner['lat'] ? ['@type' => 'GeoCoordinates', 'latitude' => $partner['lat'], 'longitude' => $partner['lng']] : null, 'aggregateRating' => $partner['google_rating'] ? ['@type' => 'AggregateRating', 'ratingValue' => $partner['google_rating'], 'reviewCount' => $partner['google_pocet']] : null], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script><?php endif; ?>
-<?php if ($view === 'clanok'): ?><link rel="canonical" href="<?= NJ_WEB ?>/jogovne/<?= h($partner['slug']) ?>/clanky/<?= h($clanok['slug']) ?>"><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => $clanok['nadpis'], 'description' => $clanok['perex'], 'datePublished' => $clanok['publikovane'], 'author' => ['@type' => 'Organization', 'name' => $partner['nazov']], 'publisher' => ['@type' => 'Organization', 'name' => 'najdijogu.sk']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script><?php endif; ?>
+<meta name="robots" content="<?= $robots ?>"><?php if ($kanon): ?><link rel="canonical" href="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?>
+<meta property="og:type" content="<?= $view === 'clanok' ? 'article' : 'website' ?>"><meta property="og:site_name" content="najdijogu.sk"><meta property="og:locale" content="sk_SK"><meta property="og:title" content="<?= h($titul) ?>"><meta property="og:description" content="<?= h($popisMeta) ?>"><?php if ($kanon): ?><meta property="og:url" content="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?><meta property="og:image" content="<?= h($ogObr) ?>"><meta name="twitter:card" content="summary_large_image">
+<?php if ($ld): ?><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => $ld], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script><?php endif; ?>
 </head><body class="jogovne-web">
-<header class="hlavicka"><a class="logo" href="/"><svg class="logo-znak" viewBox="0 0 112 112" aria-hidden="true"><path d="M56 6c-24 0-40 17-40 39 0 28 40 60 40 60s40-32 40-60c0-22-16-39-40-39z" fill="#1f6f5a"/><g fill="none" stroke="#f3efe4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="22" r="6.5" fill="#f3efe4" stroke="none"/><path d="M56 31v30M56 40l-12-13M56 40l12-13M56 61v24M56 61l11 8-11 7"/></g></svg>najdi<b>jogu</b><span class="tld">.sk</span></a><nav class="hlavicka-nav"><a href="/#dych">Cvičiť doma</a><a href="/jogovne/">Jogovne</a><a href="/jogovne/pridat">Pre jogovne</a></nav></header>
+<header class="hlavicka"><a class="logo" href="/"><svg class="logo-znak" viewBox="0 0 112 112" aria-hidden="true"><path d="M56 6c-24 0-40 17-40 39 0 28 40 60 40 60s40-32 40-60c0-22-16-39-40-39z" fill="#1f6f5a"/><g fill="none" stroke="#f3efe4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="22" r="6.5" fill="#f3efe4" stroke="none"/><path d="M56 31v30M56 40l-12-13M56 40l12-13M56 61v24M56 61l11 8-11 7"/></g></svg>najdi<b>jogu</b><span class="tld">.sk</span></a><nav class="hlavicka-nav"><a href="/#dych">Cvičiť doma</a><a href="/cvicenia/">Zostavy</a><a href="/jogovne/">Jogovne</a><a href="/jogovne/pridat">Pre jogovne</a></nav></header>
 <main class="jg">
-<?php if ($view === 'zoznam'): ?>
+<?php if ($view === 'zoznam' || $view === 'mesto'): ?>
+<?php if ($view === 'mesto'): ?>
+<p class="omrvinky"><a href="/jogovne/">‹ Všetky jogovne</a></p>
+<h1>Joga <?= h($mestoNazov) ?>: jogovne a lekcie</h1>
+<p class="perex">Kde cvičiť jogu v meste <?= h($mestoNazov) ?>: <?= count($zoznam) ?> <?= count($zoznam) === 1 ? 'jogovňa' : (count($zoznam) < 5 ? 'jogovne' : 'jogovní') ?> so štýlmi, hodnotením z Google, cenami a kontaktom. Doma môžeš medzitým cvičiť s <a href="/cvicenia/">našimi zostavami</a> v tempe vlastného dychu.</p>
+<?php else: ?>
 <h1>Jogovne v tvojom okolí</h1>
 <p class="perex">Doma je skvelý začiatok. Keď chceš učiteľa, ktorý ti opraví Chaturangu, alebo ľudí, ktorých joga baví ako teba — tu nájdeš, kam ísť.</p>
 <form class="filtre" method="get" id="f-filtre">
@@ -120,6 +167,7 @@ $popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z
   <select name="r" class="pole"><option value="vzdialenost" <?= $radenie === 'vzdialenost' ? 'selected' : '' ?>>najbližšie</option><option value="hodnotenie" <?= $radenie === 'hodnotenie' ? 'selected' : '' ?>>najlepšie hodnotené</option></select>
   <button class="btn">Hľadať</button>
 </form>
+<?php endif; ?>
 <?php if (!$zoznam): ?><div class="karta prazdne"><p><?= nj_partneri() ? 'V tomto okruhu sme nenašli žiadnu jogovňu. Skús väčší okruh alebo iné mesto.' : 'Prvé jogovne práve pridávame. Máš jogovňu? <a href="/jogovne/pridat">Prihlás ju</a> — je to zadarmo.' ?></p></div><?php endif; ?>
 <div class="zoznam">
 <?php foreach ($zoznam as $p): ?>
@@ -132,10 +180,11 @@ $popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z
 </a>
 <?php endforeach; ?>
 </div>
+<?php if ($mesta): ?><section class="mesta"><h2>Joga podľa mesta</h2><p><?= implode(' · ', array_map(fn($m, $x) => '<a href="/joga/' . h($m) . '">Joga ' . h($x['nazov']) . '</a> <span class="tlm">(' . $x['pocet'] . ')</span>', array_keys($mesta), $mesta)) ?></p></section><?php endif; ?>
 <p class="drobne">Hodnotenia poskytuje Google. Partneri sú zvýraznení. <a href="/jogovne/pridat">Chýba tu tvoja jogovňa?</a></p>
 
 <?php elseif ($view === 'profil'): $g = null; if ($partner['google_place_id']) { require_once __DIR__ . '/../studio/lib/google.php'; $g = nj_places_detail($partner['google_place_id']); } $cl = array_filter(nj_clanky($partner['id']), fn($c) => $c['stav'] === 'publikovany'); ?>
-<p><a href="/jogovne/">‹ Jogovne</a></p>
+<p><a href="/jogovne/">‹ Jogovne</a><?php if ($partner['mesto'] && isset($mesta[nj_slug($partner['mesto'])])): ?> · <a href="/joga/<?= h(nj_slug($partner['mesto'])) ?>">Joga <?= h($partner['mesto']) ?></a><?php endif; ?></p>
 <article class="profil" data-p="<?= h($partner['id']) ?>">
 <header><h1><?= h($partner['nazov']) ?><?= nj_partner_aktivny($partner) ? ' <span class="odznak">partner najdijogu</span>' : '' ?></h1>
 <p class="meta"><?= h($partner['adresa'] ?: $partner['mesto']) ?><?= $partner['google_rating'] ? ' · <b class="hviezdy">' . number_format((float)$partner['google_rating'], 1, ',', '') . ' ★</b> ' . (int)$partner['google_pocet'] . ' recenzií na Google' : '' ?></p>

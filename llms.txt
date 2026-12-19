@@ -1,15 +1,79 @@
-# Najdi jogu
+# najdijogu.sk
 
-> Najdi jogu — Aštanga joga vedená dychom: nastav si tempo dýchania, obrysová postava ti predcvičí Surya Namaskara A a B, slovenský hlas povie názov cviku. Na tablete aj na televízore. Zadarmo.
+> Bezplatná webová aplikácia na cvičenie jogy doma v tempe vlastného dychu (Slovensko, Česko, po slovensky). Obrysová postava predcvičí každý cvik, slovenský hlas povie pokyn a metronóm naznačí nádych a výdych. Aštanga joga (pozdrav slnku A a B, stojace pozície, záverečná sekvencia) a krátke cvičenia na 5 až 12 minút (chrbát, večer na spánok, kancelária na stoličke, dych). Na mobile, tablete aj televízore, bez registrácie, funguje offline. K tomu adresár jogovní (jogových štúdií) na Slovensku a v Česku.
 
-Prevádzkovateľ: BM Elektro, s.r.o., divízia Kollego Digital, Banská Bystrica. Ekosystém webov: https://kollego.sk/ekosystem/ekosystem.php
+Prevádzkovateľ: BM Elektro, s.r.o. (divízia Kollego Digital), Banská Bystrica, Slovensko. Kontakt: info@najdijogu.sk.
+Zdravotné upozornenie: cvičenie nenahrádza lekársku starostlivosť; texty nesľubujú liečbu.
 
-## Hlavné časti
+## Aplikácia
 
-- [Cvičenie](https://najdijogu.sk/): aplikácia priamo na úvodnej stránke
-- [Jogovne](https://najdijogu.sk/jogovne/): zoznam jogových štúdií
-- [Ochrana údajov](https://najdijogu.sk/pravne/ochrana-udajov.html) · [Podmienky](https://najdijogu.sk/pravne/podmienky.html)
+- [Cvičenie a dychový tréner](https://najdijogu.sk/): aplikácia priamo na úvodnej stránke (nastavenie tempa dychu, výber zostáv, režim tablet a televízor)
+- [Zostavy krok za krokom](https://najdijogu.sk/cvicenia/): všetky zostavy s dychom, pohľadom (drishti) a obrázkami
+- [Slovník ásan](https://najdijogu.sk/asany/): slovenské a sanskritské názvy jogových pozícií s výslovnosťou
+
+## Zostavy
+
+- [Pozdrav slnku A](https://najdijogu.sk/cvicenia/pozdrav-slnku-a/): aštanga, asi 5 min, 9 vinyás. Surya Namaskara A je základ každej aštanga praxe: deväť pohybov (vinyás), každý na jeden nádych alebo výdych.
+- [Pozdrav slnku B](https://najdijogu.sk/cvicenia/pozdrav-slnku-b/): aštanga, asi 7 min, 17 vinyás. Surya Namaskara B má sedemnásť vinyás.
+- [Stojace pozície](https://najdijogu.sk/cvicenia/stojace-pozicie/): aštanga, asi 19 min, 11 pozícií. Stojace pozície nasledujú po pozdravoch slnku: predklony Padangusthasana a Padahastasana, trojuholník a točený trojuholník, bočný uhol a točený bočný uhol, štyri varianty predklonu v širokom stoji (Prasarita Padottanasana A až D) a Parsvottanasana.
+- [Záverečná sekvencia](https://najdijogu.sk/cvicenia/zaverecna-sekvencia/): aštanga, asi 23 min, 16 pozícií, s inverziami. Záverečná sekvencia uzatvára každú aštanga prax: stoj na lopatkách, pluh, kolená k ušiam, lotos na lopatkách, embryo, ryba, kotúľ dozadu, stoj na hlave, poloha dieťaťa, zviazaný lotos, jóga mudrá, lotos, zdvih v lotose a záverečné ležanie (Savasana).
+- [Záver bez inverzií](https://najdijogu.sk/cvicenia/zaver-bez-inverzii/): aštanga, asi 11 min, lotos a záverečné ležanie, bez stoja na hlave a lopatkách. Skrátený záver bez obrátených pozícií: zviazaný lotos, jóga mudrá, lotos, zdvih v lotose a záverečné ležanie.
+- [Zdravý chrbát](https://najdijogu.sk/cvicenia/joga-na-zdravy-chrbat/): krátke cvičenie, asi 11 min, v ľahu a na štyroch. Krátka sada jemných cvikov v ľahu a na štyroch, ktorá vychádza z pozícií používaných v štúdiách jogy pri bolesti dolnej časti chrbta; cvič pomaly a len v pohodlnom rozsahu.
+- [Večer, na spánok](https://najdijogu.sk/cvicenia/vecerna-joga-na-spanok/): krátke cvičenie, asi 8 min, v sede a v ľahu. Pokojné večerné cvičenie v ľahu a v sede s pomalým dychom na upokojenie pred spaním.
+- [Kancelária na stoličke](https://najdijogu.sk/cvicenia/joga-v-kancelarii-na-stolicke/): krátke cvičenie, asi 5 min, na stoličke. Päťminútová pauza na stoličke: jemný pohyb chrbta, ramien a trupu pri sedavej práci.
+- [Dych](https://najdijogu.sk/cvicenia/dychove-cvicenie/): krátke cvičenie, asi 5 min, pokojné dýchanie v sede. Päť minút pokojného dýchania: najprv prirodzený dych, potom pomalší dych s dlhším výdychom.
+
+## Jogovne
+
+- [Adresár jogovní](https://najdijogu.sk/jogovne/): jogové štúdiá podľa polohy, štýlu a hodnotenia; profily so službami, cenami a článkami
+- [Prihlásiť jogovňu](https://najdijogu.sk/jogovne/pridat): bezplatný profil pre jogové štúdiá
+
+## Ásany
+
+- [Ruky hore – Ūrdhva Hastāsana](https://najdijogu.sk/asany/urdhva-hastasana/)
+- [Predklon v stoji – Uttānāsana](https://najdijogu.sk/asany/uttanasana/)
+- [Polovičný predklon – Ardha Uttānāsana](https://najdijogu.sk/asany/ardha-uttanasana/)
+- [Nízky klik – Chaturaṅga Daṇḍāsana](https://najdijogu.sk/asany/chaturanga-dandasana/)
+- [Pes hlavou hore – Ūrdhva Mukha Śvānāsana](https://najdijogu.sk/asany/urdhva-mukha-svanasana/)
+- [Pes hlavou dole – Adho Mukha Śvānāsana](https://najdijogu.sk/asany/adho-mukha-svanasana/)
+- [Stoj – Samasthitiḥ](https://najdijogu.sk/asany/samasthiti/)
+- [Stolička – Utkaṭāsana](https://najdijogu.sk/asany/utkatasana/)
+- [Bojovník I – Vīrabhadrāsana A](https://najdijogu.sk/asany/virabhadrasana-a/)
+- [Predklon s chytením palcov – Pādāṅguṣṭhāsana](https://najdijogu.sk/asany/padangusthasana/)
+- [Predklon s dlaňami pod chodidlami – Pādahastāsana](https://najdijogu.sk/asany/padahastasana/)
+- [Trojuholník – Utthita Trikoṇāsana](https://najdijogu.sk/asany/utthita-trikonasana/)
+- [Točený trojuholník – Parivṛtta Trikoṇāsana](https://najdijogu.sk/asany/parivrtta-trikonasana/)
+- [Bočný uhol – Utthita Pārśvakoṇāsana](https://najdijogu.sk/asany/utthita-parsvakonasana/)
+- [Točený bočný uhol – Parivṛtta Pārśvakoṇāsana](https://najdijogu.sk/asany/parivrtta-parsvakonasana/)
+- [Predklon v širokom stoji (A, B, C, D) – Prasārita Pādottānāsana](https://najdijogu.sk/asany/prasarita-padottanasana/)
+- [Predklon nad prednú nohu – Pārśvottānāsana](https://najdijogu.sk/asany/parsvottanasana/)
+- [Stoj na lopatkách (sviečka) – Sālamba Sarvāṅgāsana](https://najdijogu.sk/asany/salamba-sarvangasana/)
+- [Pluh – Halāsana](https://najdijogu.sk/asany/halasana/)
+- [Kolená k ušiam – Karṇapīḍāsana](https://najdijogu.sk/asany/karnapidasana/)
+- [Lotos na lopatkách – Ūrdhva Padmāsana](https://najdijogu.sk/asany/urdhva-padmasana/)
+- [Embryo (lotos k hrudi) – Piṇḍāsana](https://najdijogu.sk/asany/pindasana/)
+- [Ryba – Matsyāsana](https://najdijogu.sk/asany/matsyasana/)
+- [Ryba s nohami hore – Uttāna Pādāsana](https://najdijogu.sk/asany/uttana-padasana/)
+- [Kotúľ dozadu – Chakrāsana](https://najdijogu.sk/asany/chakrasana/)
+- [Stoj na hlave – Śīrṣāsana](https://najdijogu.sk/asany/sirsasana/)
+- [Stoj na hlave s nohami vodorovne – Ūrdhva Daṇḍāsana](https://najdijogu.sk/asany/urdhva-dandasana/)
+- [Poloha dieťaťa – Bālāsana](https://najdijogu.sk/asany/balasana/)
+- [Zviazaný lotos – Baddha Padmāsana](https://najdijogu.sk/asany/baddha-padmasana/)
+- [Jóga mudrá (predklon v zviazanom lotose) – Yoga Mudrā](https://najdijogu.sk/asany/yoga-mudra/)
+- [Lotos – Padmāsana](https://najdijogu.sk/asany/padmasana/)
+- [Zdvih v lotose – Utpluthiḥ](https://najdijogu.sk/asany/utpluthih/)
+- [Záverečné ležanie – Śavāsana](https://najdijogu.sk/asany/savasana/)
+- [Mostík – Setu Bandhāsana](https://najdijogu.sk/asany/setu-bandhasana/)
+- [Koleno k hrudi – Ardha Apānāsana](https://najdijogu.sk/asany/ardha-apanasana/)
+- [Kolená k hrudi – Apānāsana](https://najdijogu.sk/asany/apanasana/)
+- [Krava – Bitilāsana](https://najdijogu.sk/asany/bitilasana/)
+- [Mačka – Mārjaryāsana](https://najdijogu.sk/asany/marjaryasana/)
+- [Pohodlný sed – Sukhāsana](https://najdijogu.sk/asany/sukhasana/)
+- [Rotácia v sede – Parivṛtta Sukhāsana](https://najdijogu.sk/asany/parivrtta-sukhasana/)
+- [Motýľ v ľahu – Supta Baddha Koṇāsana](https://najdijogu.sk/asany/supta-baddha-konasana/)
 
 ## Optional
 
+- [Celý obsah zostáv v texte](https://najdijogu.sk/llms-full.txt)
 - [Sitemap](https://najdijogu.sk/sitemap.xml)
+- [Ochrana údajov](https://najdijogu.sk/pravne/ochrana-udajov.html) · [Podmienky](https://najdijogu.sk/pravne/podmienky.html)

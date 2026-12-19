@@ -1,0 +1,357 @@
+# najdijogu.sk – zostavy jogy krok za krokom
+
+> Úplný textový obsah zostáv z https://najdijogu.sk/cvicenia/ (vygenerované 2026-12-13). Pohyb „nádych/výdych" = jeden pohyb na jeden dych; výdrž = počet dychov v pozícii. Predvolené tempo aštangy 5 s nádych a 5 s výdych, mení sa v aplikácii.
+
+## Pozdrav slnku A (Surya Namaskara A)
+
+URL: https://najdijogu.sk/cvicenia/pozdrav-slnku-a/
+Trvanie: asi 5 min (3 kolá) · tempo nádych 5 s, výdych 5 s · 9 vinyás
+
+Surya Namaskara A je základ každej aštanga praxe: deväť pohybov (vinyás), každý na jeden nádych alebo výdych. Z vzpriameného stoja cez predklon, nízky klik a psa hlavou hore do psa hlavou dole, v ktorom sa drží päť dychov, a skokom späť do stoja. Tradične sa cvičí päťkrát za sebou.
+
+Pre začiatočníkov aj pokročilých; začiatočník môže v nízkom kliku položiť kolená na zem a namiesto skoku prejsť krokom.
+
+1. nádych (ekam): Ruky hore – Ūrdhva Hastāsana, pohľad na palce rúk
+2. výdych (dve): Predklon – Uttānāsana, pohľad na špičku nosa
+3. nádych (trīni): Hlava hore, rovný chrbát – Ardha Uttānāsana, pohľad medzi obočie (tretie oko)
+4. výdych (catvāri): Nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+5. nádych (pañca): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+6. výdych (ṣaṭ): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok, výdrž 5 dychov
+7. nádych (sapta): Skok dopredu, hlava hore – Ardha Uttānāsana, pohľad medzi obočie (tretie oko)
+8. výdych (aṣṭau): Predklon – Uttānāsana, pohľad na špičku nosa
+9. nádych (nava): Ruky hore – Ūrdhva Hastāsana, pohľad na palce rúk
+10. výdych: Stoj – Samasthitiḥ, pohľad na špičku nosa
+
+## Pozdrav slnku B (Surya Namaskara B)
+
+URL: https://najdijogu.sk/cvicenia/pozdrav-slnku-b/
+Trvanie: asi 7 min (3 kolá) · tempo nádych 5 s, výdych 5 s · 17 vinyás
+
+Surya Namaskara B má sedemnásť vinyás. Oproti pozdravu A pribúda stolička (Utkatasana) na začiatku a na konci a bojovník (Virabhadrasana A) na pravú a ľavú stranu, vždy prepojený nízkym klikom a psom hlavou hore a dole. Tradične sa cvičí päťkrát po pozdravoch A.
+
+Náročnejší ako pozdrav A; odporúčame najprv zvládnuť plynulý pozdrav A vo svojom tempe dychu.
+
+1. nádych (ekam): Stolička, ruky hore – Utkaṭāsana, pohľad na palce rúk
+2. výdych (dve): Predklon – Uttānāsana, pohľad na špičku nosa
+3. nádych (trīni): Hlava hore – Ardha Uttānāsana, pohľad medzi obočie (tretie oko)
+4. výdych (catvāri): Nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+5. nádych (pañca): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+6. výdych (ṣaṭ): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok
+7. nádych (sapta): Bojovník, pravá noha vpredu – Vīrabhadrāsana A, pohľad na palce rúk
+8. výdych (aṣṭau): Nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+9. nádych (nava): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+10. výdych (daśa): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok
+11. nádych (ekādaśa): Bojovník, ľavá noha vpredu – Vīrabhadrāsana A, pohľad na palce rúk
+12. výdych (dvādaśa): Nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+13. nádych (trayodaśa): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+14. výdych (caturdaśa): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok, výdrž 5 dychov
+15. nádych (pañcadaśa): Skok dopredu, hlava hore – Ardha Uttānāsana, pohľad medzi obočie (tretie oko)
+16. výdych (ṣoḍaśa): Predklon – Uttānāsana, pohľad na špičku nosa
+17. nádych (saptadaśa): Stolička, ruky hore – Utkaṭāsana, pohľad na palce rúk
+18. výdych: Stoj – Samasthitiḥ, pohľad na špičku nosa
+
+## Stojace pozície aštangy (fundamentálne pozície)
+
+URL: https://najdijogu.sk/cvicenia/stojace-pozicie/
+Trvanie: asi 19 min · tempo nádych 5 s, výdych 5 s · 11 pozícií
+
+Stojace pozície nasledujú po pozdravoch slnku: predklony Padangusthasana a Padahastasana, trojuholník a točený trojuholník, bočný uhol a točený bočný uhol, štyri varianty predklonu v širokom stoji (Prasarita Padottanasana A až D) a Parsvottanasana. V každej pozícii sa drží päť dychov, na obe strany.
+
+Pre každého, kto zvláda pozdravy slnku; v predklonoch môžeš pokrčiť kolená.
+
+1. nádych: Chodidlá na šírku päste, ruky v bok – Pādāṅguṣṭhāsana, pohľad na špičku nosa
+2. výdych: Predklon, chyť palce na nohách – Pādāṅguṣṭhāsana, pohľad na špičku nosa
+3. nádych (ekam): Hlava hore, rovný chrbát – Pādāṅguṣṭhāsana, pohľad hore
+4. výdych (dve): Predklon k nohám – Pādāṅguṣṭhāsana, pohľad na špičku nosa, výdrž 5 dychov
+5. nádych (trīni): Hlava hore, rovný chrbát – Pādāṅguṣṭhāsana, pohľad hore
+6. výdych: Dlane pod chodidlá – Pādahastāsana, pohľad na špičku nosa
+7. nádych (ekam): Hlava hore, rovný chrbát – Pādahastāsana, pohľad hore
+8. výdych (dve): Predklon k nohám – Pādahastāsana, pohľad na špičku nosa, výdrž 5 dychov
+9. nádych (trīni): Hlava hore, rovný chrbát – Pādahastāsana, pohľad hore
+10. výdych: Výdych, zostaň – Pādahastāsana, pohľad hore
+11. nádych: Vzpriam sa, ruky v bok – Samasthitiḥ, pohľad na špičku nosa
+12. výdych: Stoj – Samasthitiḥ, pohľad na špičku nosa
+13. nádych (ekam): Roznož doprava, ruky do strán – Utthita Trikoṇāsana, pohľad na pravú ruku
+14. výdych (dve): Trojuholník, pravá strana – Utthita Trikoṇāsana, pohľad na hornú ruku, výdrž 5 dychov
+15. nádych (trīni): Vzpriam sa, otoč sa doľava – Utthita Trikoṇāsana, pohľad na ľavú ruku
+16. výdych (catvāri): Trojuholník, ľavá strana – Utthita Trikoṇāsana, pohľad na hornú ruku, výdrž 5 dychov
+17. nádych (pañca): Vzpriam sa, otoč sa doprava – Parivṛtta Trikoṇāsana, pohľad na pravú ruku
+18. výdych (dve): Točený trojuholník, pravá strana – Parivṛtta Trikoṇāsana, pohľad na hornú ruku, výdrž 5 dychov
+19. nádych (trīni): Vzpriam sa, otoč sa doľava – Parivṛtta Trikoṇāsana, pohľad na ľavú ruku
+20. výdych (catvāri): Točený trojuholník, ľavá strana – Parivṛtta Trikoṇāsana, pohľad na hornú ruku, výdrž 5 dychov
+21. nádych (pañca): Vzpriam sa – Parivṛtta Trikoṇāsana, pohľad na špičku nosa
+22. výdych: Stoj – Samasthitiḥ, pohľad na špičku nosa
+23. nádych (ekam): Široko roznož doprava, ruky do strán – Utthita Pārśvakoṇāsana, pohľad na pravú ruku
+24. výdych (dve): Bočný uhol, pravá strana – Utthita Pārśvakoṇāsana, pohľad na hornú ruku, výdrž 5 dychov
+25. nádych (trīni): Vzpriam sa, otoč sa doľava – Utthita Pārśvakoṇāsana, pohľad na ľavú ruku
+26. výdych (catvāri): Bočný uhol, ľavá strana – Utthita Pārśvakoṇāsana, pohľad na hornú ruku, výdrž 5 dychov
+27. nádych (pañca): Vzpriam sa, otoč sa doprava – Parivṛtta Pārśvakoṇāsana, pohľad na pravú ruku
+28. výdych (dve): Točený bočný uhol, pravá strana – Parivṛtta Pārśvakoṇāsana, pohľad na hornú ruku, výdrž 5 dychov
+29. nádych (trīni): Vzpriam sa, otoč sa doľava – Parivṛtta Pārśvakoṇāsana, pohľad na ľavú ruku
+30. výdych (catvāri): Točený bočný uhol, ľavá strana – Parivṛtta Pārśvakoṇāsana, pohľad na hornú ruku, výdrž 5 dychov
+31. nádych (pañca): Vzpriam sa – Parivṛtta Pārśvakoṇāsana, pohľad na špičku nosa
+32. výdych: Stoj – Samasthitiḥ, pohľad na špičku nosa
+33. nádych (ekam): Široký stoj, ruky v bok – Prasārita Pādottānāsana A, pohľad hore
+34. výdych (dve): Predklon, ruky na zem – Prasārita Pādottānāsana A, pohľad hore
+35. nádych: Hlava hore, rovný chrbát – Prasārita Pādottānāsana A, pohľad hore
+36. výdych (trīni): Hlava k zemi – Prasārita Pādottānāsana A, pohľad na špičku nosa, výdrž 5 dychov
+37. nádych (catvāri): Hlava hore, rovný chrbát – Prasārita Pādottānāsana A, pohľad hore
+38. výdych: Výdych, zostaň – Prasārita Pādottānāsana A, pohľad hore
+39. nádych (pañca): Vzpriam sa, ruky v bok – Prasārita Pādottānāsana A, pohľad na špičku nosa
+40. výdych: Výdych, zostaň – Prasārita Pādottānāsana B, pohľad na špičku nosa
+41. nádych (ekam): Ruky do strán – Prasārita Pādottānāsana B, pohľad hore
+42. výdych (dve): Ruky v bok – Prasārita Pādottānāsana B, pohľad hore
+43. nádych: Hlava hore, hrudník otvor – Prasārita Pādottānāsana B, pohľad hore
+44. výdych (trīni): Predklon, ruky v bok – Prasārita Pādottānāsana B, pohľad na špičku nosa, výdrž 5 dychov
+45. nádych (catvāri): Vzpriam sa, ruky v bok – Prasārita Pādottānāsana B, pohľad na špičku nosa
+46. výdych: Výdych, zostaň – Prasārita Pādottānāsana C, pohľad na špičku nosa
+47. nádych (ekam): Ruky do strán – Prasārita Pādottānāsana C, pohľad hore
+48. výdych (dve): Ruky spoj za chrbtom – Prasārita Pādottānāsana C, pohľad hore
+49. nádych: Hlava hore, hrudník otvor – Prasārita Pādottānāsana C, pohľad hore
+50. výdych (trīni): Predklon, ruky cez hlavu – Prasārita Pādottānāsana C, pohľad na špičku nosa, výdrž 5 dychov
+51. nádych (catvāri): Vzpriam sa – Prasārita Pādottānāsana C, pohľad na špičku nosa
+52. výdych: Ruky v bok – Prasārita Pādottānāsana D, pohľad na špičku nosa
+53. nádych (ekam): Hlava hore, hrudník otvor – Prasārita Pādottānāsana D, pohľad hore
+54. výdych (dve): Predklon, chyť palce na nohách – Prasārita Pādottānāsana D, pohľad hore
+55. nádych: Hlava hore, rovný chrbát – Prasārita Pādottānāsana D, pohľad hore
+56. výdych (trīni): Hlava k zemi – Prasārita Pādottānāsana D, pohľad na špičku nosa, výdrž 5 dychov
+57. nádych (catvāri): Hlava hore, rovný chrbát – Prasārita Pādottānāsana D, pohľad hore
+58. výdych: Výdych, zostaň – Prasārita Pādottānāsana D, pohľad hore
+59. nádych (pañca): Vzpriam sa, ruky v bok – Prasārita Pādottānāsana D, pohľad na špičku nosa
+60. výdych: Stoj – Samasthitiḥ, pohľad na špičku nosa
+61. nádych (ekam): Otoč sa doprava, dlane za chrbtom – Pārśvottānāsana, pohľad hore
+62. výdych (dve): Predklon nad pravú nohu – Pārśvottānāsana, pohľad na špičku nosa, výdrž 5 dychov
+63. nádych (trīni): Vzpriam sa, otoč sa doľava – Pārśvottānāsana, pohľad hore
+64. výdych (catvāri): Predklon nad ľavú nohu – Pārśvottānāsana, pohľad na špičku nosa, výdrž 5 dychov
+65. nádych (pañca): Vzpriam sa – Pārśvottānāsana, pohľad na špičku nosa
+66. výdych: Stoj – Samasthitiḥ, pohľad na špičku nosa
+
+## Záverečná sekvencia aštangy (finishing)
+
+URL: https://najdijogu.sk/cvicenia/zaverecna-sekvencia/
+Trvanie: asi 23 min · tempo nádych 5 s, výdych 5 s · 16 pozícií, s inverziami
+
+Záverečná sekvencia uzatvára každú aštanga prax: stoj na lopatkách, pluh, kolená k ušiam, lotos na lopatkách, embryo, ryba, kotúľ dozadu, stoj na hlave, poloha dieťaťa, zviazaný lotos, jóga mudrá, lotos, zdvih v lotose a záverečné ležanie (Savasana).
+
+Obsahuje obrátené pozície (stoj na lopatkách a na hlave). Pri vysokom krvnom tlaku, glaukóme, v tehotenstve, pri ťažkostiach krčnej chrbtice a bez skúsenosti ich vynechaj a cvič záver bez inverzií.
+
+1. nádych (ekam): Ruky hore – Ūrdhva Hastāsana, pohľad na palce rúk
+2. výdych (dve): Predklon – Uttānāsana, pohľad na špičku nosa
+3. nádych (trīni): Hlava hore, rovný chrbát – Ardha Uttānāsana, pohľad medzi obočie (tretie oko)
+4. výdych (catvāri): Nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+5. nádych (pañca): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+6. výdych (ṣaṭ): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok
+7. nádych (sapta): Skok cez ruky do sedu – Sālamba Sarvāṅgāsana, pohľad na špičku nosa
+8. výdych: Ľahni si na chrbát – Sālamba Sarvāṅgāsana, pohľad na špičku nosa
+9. nádych (aṣṭau): Stoj na lopatkách, dlane podopierajú chrbát – Sālamba Sarvāṅgāsana, pohľad na špičku nosa, výdrž 10 dychov
+10. výdych: Pluh, nohy za hlavu na zem – Halāsana, pohľad na špičku nosa, výdrž 5 dychov
+11. výdych: Kolená k ušiam – Karṇapīḍāsana, pohľad na špičku nosa, výdrž 5 dychov
+12. nádych: Nohy späť hore – Ūrdhva Padmāsana, pohľad na špičku nosa
+13. výdych: Prekrížené nohy do lotosu – Ūrdhva Padmāsana, pohľad na špičku nosa
+14. nádych (nava): Lotos na lopatkách, dlane pod kolená – Ūrdhva Padmāsana, pohľad na špičku nosa, výdrž 5 dychov
+15. výdych: Lotos k hrudi, objím stehná – Piṇḍāsana, pohľad na špičku nosa, výdrž 5 dychov
+16. nádych: Ryba, temeno na zem, drž chodidlá – Matsyāsana, pohľad medzi obočie (tretie oko), výdrž 5 dychov
+17. nádych (aṣṭau): Temeno na zemi, rovné nohy a ruky šikmo hore – Uttāna Pādāsana, pohľad medzi obočie (tretie oko), výdrž 5 dychov
+18. výdych: Ľahni si na chrbát – Chakrāsana, pohľad na špičku nosa
+19. nádych (nava): Kotúľ dozadu cez hlavu – Chakrāsana, pohľad na špičku nosa
+20. výdych: Nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+21. nádych (daśa): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+22. výdych (ekādaśa): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok
+23. nádych (sapta): Kolená a predlaktia na zem, prepleť prsty – Śīrṣāsana, pohľad na špičku nosa
+24. výdych: Temeno na zem, nohy prejdi bližšie – Śīrṣāsana, pohľad na špičku nosa
+25. nádych (aṣṭau): Stoj na hlave, nohy rovno hore – Śīrṣāsana, pohľad na špičku nosa, výdrž 10 dychov
+26. výdych (nava): Nohy vodorovne – Ūrdhva Daṇḍāsana, pohľad na pupok, výdrž 5 dychov
+27. nádych: Nohy späť hore – Śīrṣāsana, pohľad na špičku nosa
+28. výdych (daśa): Nohy dolu, sed na päty, čelo na zem – Bālāsana, pohľad na špičku nosa, výdrž 5 dychov
+29. nádych: Dlane na zem, zdvihni sa – Bālāsana, pohľad na špičku nosa
+30. výdych (ekādaśa): Skok späť, nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+31. nádych (dvādaśa): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+32. výdych (trayodaśa): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok
+33. nádych (sapta): Skok cez ruky do sedu – Baddha Padmāsana, pohľad na špičku nosa
+34. výdych: Prekrížené nohy do lotosu – Baddha Padmāsana, pohľad na špičku nosa
+35. nádych (aṣṭau): Ruky za chrbtom chytia palce na nohách – Baddha Padmāsana, pohľad na špičku nosa, výdrž 5 dychov
+36. výdych (nava): Predklon v lotose, brada k zemi – Yoga Mudrā, pohľad medzi obočie (tretie oko), výdrž 5 dychov
+37. nádych (aṣṭau): Vzpriam sa, dlane na kolená – Padmāsana, pohľad na špičku nosa, výdrž 10 dychov
+38. nádych (nava): Zdvihni sa na rukách – Utpluthiḥ, pohľad na špičku nosa, výdrž 10 dychov
+39. výdych (daśa): Skok späť, nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+40. nádych (ekādaśa): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+41. výdych (dvādaśa): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok
+42. nádych (sapta): Skok cez ruky do sedu – Śavāsana, pohľad na špičku nosa
+43. výdych: Ľahni si, dlane hore, oči zatvorené, dýchaj voľne – Śavāsana, pohľad oči zatvorené, výdrž 30 dychov
+
+## Záver bez inverzií: lotos a záverečné ležanie
+
+URL: https://najdijogu.sk/cvicenia/zaver-bez-inverzii/
+Trvanie: asi 11 min · tempo nádych 5 s, výdych 5 s · lotos a záverečné ležanie, bez stoja na hlave a lopatkách
+
+Skrátený záver bez obrátených pozícií: zviazaný lotos, jóga mudrá, lotos, zdvih v lotose a záverečné ležanie. Vhodná alternatíva k celej záverečnej sekvencii pre začiatočníkov.
+
+Ak lotos nie je pohodlný, seď so skríženými nohami.
+
+1. nádych (ekam): Ruky hore – Ūrdhva Hastāsana, pohľad na palce rúk
+2. výdych (dve): Predklon – Uttānāsana, pohľad na špičku nosa
+3. nádych (trīni): Hlava hore, rovný chrbát – Ardha Uttānāsana, pohľad medzi obočie (tretie oko)
+4. výdych (catvāri): Nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+5. nádych (pañca): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+6. výdych (ṣaṭ): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok
+7. nádych (sapta): Skok cez ruky do sedu – Baddha Padmāsana, pohľad na špičku nosa
+8. výdych: Prekrížené nohy do lotosu – Baddha Padmāsana, pohľad na špičku nosa
+9. nádych (aṣṭau): Ruky za chrbtom chytia palce na nohách – Baddha Padmāsana, pohľad na špičku nosa, výdrž 5 dychov
+10. výdych (nava): Predklon v lotose, brada k zemi – Yoga Mudrā, pohľad medzi obočie (tretie oko), výdrž 5 dychov
+11. nádych (aṣṭau): Vzpriam sa, dlane na kolená – Padmāsana, pohľad na špičku nosa, výdrž 10 dychov
+12. nádych (nava): Zdvihni sa na rukách – Utpluthiḥ, pohľad na špičku nosa, výdrž 10 dychov
+13. výdych (daśa): Skok späť, nízky klik – Chaturaṅga Daṇḍāsana, pohľad na špičku nosa
+14. nádych (ekādaśa): Pes hlavou hore – Ūrdhva Mukha Śvānāsana, pohľad medzi obočie (tretie oko)
+15. výdych (dvādaśa): Pes hlavou dole – Adho Mukha Śvānāsana, pohľad na pupok
+16. nádych (sapta): Skok cez ruky do sedu – Śavāsana, pohľad na špičku nosa
+17. výdych: Ľahni si, dlane hore, oči zatvorené, dýchaj voľne – Śavāsana, pohľad oči zatvorené, výdrž 30 dychov
+
+## Joga na chrbát: krátke cvičenie v ľahu a na štyroch
+
+URL: https://najdijogu.sk/cvicenia/joga-na-zdravy-chrbat/
+Trvanie: asi 11 min · tempo nádych 5 s, výdych 5 s · v ľahu a na štyroch
+
+Krátka sada jemných cvikov v ľahu a na štyroch, ktorá vychádza z pozícií používaných v štúdiách jogy pri bolesti dolnej časti chrbta; cvič pomaly a len v pohodlnom rozsahu.
+
+1. voľný dych: Ľahni si na chrbát, pokrč kolená, chodidlá na zemi, výdrž 5 dychov (dýchaj prirodzene, nič nenúť)
+2. 8× opakuj (dýchaj plynule, dych nezadržiavaj):
+   - voľný dych: Naklop panvu, driek pritlač k podložke a chvíľu drž
+   - voľný dych: Uvoľni
+3. 6× opakuj (najprv pritiahni panvu, chrbát neprehýbaj · ak to bolí chrbát, ostaň ležať a rob naklápanie panvy):
+   - nádych: Malý mostík: nádych, pomaly zdvihni panvu – Setu Bandhāsana, výdrž 1 dychov
+   - výdych: Výdych, pomaly dole – Setu Bandhāsana
+4. 2× opakuj (ak na koleno nedosiahneš, pomôž si uterákom):
+   - nádych: Nádych, pravé koleno k hrudi – Ardha Apānāsana
+   - výdych: Výdych, jemne priťahuj – Ardha Apānāsana
+   - voľný dych: Polož chodidlo späť
+5. 2× opakuj (ak na koleno nedosiahneš, pomôž si uterákom):
+   - nádych: Nádych, ľavé koleno k hrudi – Ardha Apānāsana
+   - výdych: Výdych, jemne priťahuj – Ardha Apānāsana
+   - voľný dych: Polož chodidlo späť
+6. nádych: Nádych, obe kolená k hrudi – Apānāsana (ak na kolená nedosiahneš, pomôž si uterákom)
+7. výdych: Výdych, jemne priťahuj – Apānāsana, výdrž 3 dychov
+8. voľný dych: Polož chodidlá späť
+9. voľný dych: Pomaly sa posaď a príď na štyri (dlane pod ramenami, kolená pod bedrami)
+10. 8× opakuj (krk nepreťahuj, hlavu nezakláňaj):
+   - nádych: Nádych, krava: brucho k zemi, hrudník dopredu – Bitilāsana
+   - výdych: Výdych, mačka: chrbát do oblúka, brada k hrudi – Mārjaryāsana
+11. 3× opakuj (panva ostáva rovno):
+   - voľný dych: Vystri pravú nohu dozadu
+   - voľný dych: Koleno späť
+12. voľný dych: Vystri pravú nohu a drž, výdrž 3 dychov (panva ostáva rovno)
+13. voľný dych: Koleno späť
+14. 3× opakuj (panva ostáva rovno):
+   - voľný dych: Vystri ľavú nohu dozadu
+   - voľný dych: Koleno späť
+15. voľný dych: Vystri ľavú nohu a drž, výdrž 3 dychov (panva ostáva rovno)
+16. voľný dych: Koleno späť
+17. voľný dych: Poloha dieťaťa: sadni si na päty, čelo k zemi – Bālāsana, výdrž 8 dychov (pri bolesti kolien si daj zrolovanú deku za kolená)
+18. voľný dych: Ľahni si na chrbát a odpočívaj, oči môžeš zavrieť – Śavāsana, výdrž 30 dychov
+
+## Večerná joga na spánok: pokojné cvičenie v sede a v ľahu
+
+URL: https://najdijogu.sk/cvicenia/vecerna-joga-na-spanok/
+Trvanie: asi 8 min · tempo nádych 5 s, výdych 5 s · v sede a v ľahu
+
+Pokojné večerné cvičenie v ľahu a v sede s pomalým dychom na upokojenie pred spaním.
+
+1. voľný dych: Sadni si pohodlne so skríženými nohami – Sukhāsana, výdrž 8 dychov (dýchaj prirodzene, dych nikdy nenúť)
+2. 4× opakuj (otáčaj sa len kam je to pohodlné):
+   - nádych: Nádych, predĺž chrbát – Parivṛtta Sukhāsana
+   - výdych: Výdych, otoč sa doprava – Parivṛtta Sukhāsana
+3. voľný dych: Vráť sa do stredu – Sukhāsana
+4. 4× opakuj (otáčaj sa len kam je to pohodlné):
+   - nádych: Nádych, predĺž chrbát – Parivṛtta Sukhāsana
+   - výdych: Výdych, otoč sa doľava – Parivṛtta Sukhāsana
+5. voľný dych: Vráť sa do stredu – Sukhāsana
+6. voľný dych: Príď na štyri (dlane pod ramenami, kolená pod bedrami)
+7. 6× opakuj (pomaly, krk nepreťahuj):
+   - nádych: Nádych, krava: brucho k zemi, hrudník dopredu – Bitilāsana
+   - výdych: Výdych, mačka: chrbát do oblúka, brada k hrudi – Mārjaryāsana
+8. voľný dych: Poloha dieťaťa: sadni si na päty, čelo k zemi – Bālāsana, výdrž 8 dychov (pri bolesti kolien si daj zrolovanú deku za kolená)
+9. voľný dych: Ľahni si na chrbát, spoj chodidlá a nechaj kolená voľne klesnúť do strán – Supta Baddha Koṇāsana, výdrž 15 dychov (bez napätia v bedrách, kolená netlač k zemi)
+10. nádych: Nádych, obe kolená k hrudi – Apānāsana
+11. výdych: Výdych, jemne priťahuj – Apānāsana, výdrž 8 dychov (ak na kolená nedosiahneš, pomôž si uterákom)
+12. voľný dych: Vystri nohy, ruky voľne pri tele, zavri oči a odpočívaj – Śavāsana, výdrž 20 dychov
+
+## Joga v kancelárii: cvičenie na stoličke
+
+URL: https://najdijogu.sk/cvicenia/joga-v-kancelarii-na-stolicke/
+Trvanie: asi 5 min · tempo nádych 5 s, výdych 5 s · na stoličke
+
+Päťminútová pauza na stoličke: jemný pohyb chrbta, ramien a trupu pri sedavej práci.
+
+1. voľný dych: Sadni si rovno, chodidlá na zemi, výdrž 4 dychov (pevná stolička bez koliesok)
+2. 6× opakuj:
+   - nádych: Nádych, hrudník dopredu – Bitilāsana
+   - výdych: Výdych, chrbát do oblúka, brada k hrudi – Mārjaryāsana
+3. 6× opakuj (pomalé krúženie ramenami dozadu):
+   - voľný dych: Krúž ramenami dozadu: hore
+   - voľný dych: Dozadu a dole
+   - voľný dych: Krúž ramenami dozadu
+4. 3× opakuj (otáčaj sa len kam je to pohodlné):
+   - nádych: Nádych, predĺž chrbát
+   - výdych: Výdych, otoč sa doprava a chvíľu drž, výdrž 1 dychov
+5. 3× opakuj (otáčaj sa len kam je to pohodlné):
+   - nádych: Nádych, predĺž chrbát
+   - výdych: Výdych, otoč sa doľava a chvíľu drž, výdrž 1 dychov
+6. voľný dych: Vráť sa do stredu
+7. voľný dych: Pomaly sa predkloň, len kam je to pohodlné, výdrž 6 dychov (hlavu nedávaj hlboko · pri glaukóme alebo vysokom krvnom tlaku predklon vynechaj)
+8. voľný dych: Pomaly sa vzpriam
+
+## Dychové cvičenie: päť minút pokojného dýchania
+
+URL: https://najdijogu.sk/cvicenia/dychove-cvicenie/
+Trvanie: asi 5 min · tempo nádych 4 s, výdych 6 s · pokojné dýchanie v sede
+
+Päť minút pokojného dýchania: najprv prirodzený dych, potom pomalší dych s dlhším výdychom.
+
+1. voľný dych: Sadni si pohodlne a dýchaj prirodzene, ruku si môžeš položiť na brucho, výdrž 10 dychov (dýchaj prirodzene, nikdy nenúť)
+2. 24× opakuj (dýchaj pohodlne, nikdy nenúť · keď je to nepríjemné, vráť sa k prirodzenému dychu):
+   - nádych: Teraz pomalšie: nádych
+   - výdych: Dlhý výdych
+3. voľný dych: Vráť sa k prirodzenému dychu, výdrž 5 dychov
+
+## Slovník ásan
+
+- Ruky hore (Ūrdhva Hastāsana): Prvý pohyb pozdravu slnku A: s nádychom zdvihneš ruky cez strany nad hlavu, dlane sa stretnú a pohľad smeruje na palce. https://najdijogu.sk/asany/urdhva-hastasana/
+- Predklon v stoji (Uttānāsana): Hlboký predklon zo stoja, dlane na zemi vedľa chodidiel a hlava k nohám. Kto nedosiahne, pokrčí kolená; chrbát nemusí byť rovný. https://najdijogu.sk/asany/uttanasana/
+- Polovičný predklon (Ardha Uttānāsana): Z predklonu s nádychom zdvihneš hlavu a vyrovnáš chrbát, prsty ostávajú na zemi alebo na holeniach. Pohľad smeruje medzi obočie (tretie oko). https://najdijogu.sk/asany/ardha-uttanasana/
+- Nízky klik (Chaturaṅga Daṇḍāsana): Telo v jednej línii tesne nad zemou, lakte pri tele, váha na dlaniach a prstoch na nohách. Začiatočník môže položiť kolená na zem. https://najdijogu.sk/asany/chaturanga-dandasana/
+- Pes hlavou hore (Ūrdhva Mukha Śvānāsana): Záklon na vystretých rukách: hrudník ide dopredu a hore, stehná sú nad zemou, chodidlá vystreté. Ramená ťahaj od uší. https://najdijogu.sk/asany/urdhva-mukha-svanasana/
+- Pes hlavou dole (Adho Mukha Śvānāsana): Obrátené V: dlane a chodidlá na zemi, panva je najvyšším bodom. V aštange sa v pozdrave slnku drží päť dychov a pohľad smeruje k pupku. Päty nemusia byť na zemi. https://najdijogu.sk/asany/adho-mukha-svanasana/
+- Stoj (Samasthitiḥ): Vzpriamený stoj, ktorým sa v aštange začína a končí každý pozdrav slnku: chodidlá spolu, ruky pri tele, váha rovnomerne na oboch chodidlách, pohľad k nosu. https://najdijogu.sk/asany/samasthiti/
+- Stolička (Utkaṭāsana): Podrep s rukami nad hlavou, váha na pätách, kolená a chodidlá spolu. Prvý a posledný pohyb pozdravu slnku B. https://najdijogu.sk/asany/utkatasana/
+- Bojovník I (Vīrabhadrāsana A): Výpad: predné koleno pokrčené nad členkom, zadná noha vystretá s pätou na zemi, ruky nad hlavou, pohľad na palce. V pozdrave slnku B sa robí na pravú aj ľavú stranu. https://najdijogu.sk/asany/virabhadrasana-a/
+- Predklon s chytením palcov (Pādāṅguṣṭhāsana): Prvá stojaca pozícia aštangy: chodidlá na šírku päste, predklon a ukazovák s prostredníkom chytia palce na nohách. S nádychom hlava hore, s výdychom predklon. https://najdijogu.sk/asany/padangusthasana/
+- Predklon s dlaňami pod chodidlami (Pādahastāsana): Nasleduje hneď po Padangusthasane: dlane vsunieš pod chodidlá, prsty na nohách siahajú k zápästiam, a predkloníš sa k nohám. https://najdijogu.sk/asany/padahastasana/
+- Trojuholník (Utthita Trikoṇāsana): Široký stoj, predné chodidlo vytočené von, trup sa nakloní nad prednú nohu. Spodná ruka chytí palec na nohe alebo holeň, horná ruka smeruje k stropu a pohľad na ňu. https://najdijogu.sk/asany/utthita-trikonasana/
+- Točený trojuholník (Parivṛtta Trikoṇāsana): Trojuholník s rotáciou trupu: opačná ruka ide k vonkajšej strane prednej nohy, druhá ruka hore, pohľad na hornú ruku. https://najdijogu.sk/asany/parivrtta-trikonasana/
+- Bočný uhol (Utthita Pārśvakoṇāsana): Hlboký výpad do strany: predné koleno nad členkom, dlaň pri vonkajšej strane prednej nohy, horná ruka predĺžená šikmo nad hlavu. https://najdijogu.sk/asany/utthita-parsvakonasana/
+- Točený bočný uhol (Parivṛtta Pārśvakoṇāsana): Bočný uhol s rotáciou trupu: opačná ruka ide k vonkajšej strane prednej nohy, horná ruka predĺžená nad hlavu, pohľad hore. https://najdijogu.sk/asany/parivrtta-parsvakonasana/
+- Predklon v širokom stoji (A, B, C, D) (Prasārita Pādottānāsana): Štyri varianty predklonu v širokom stoji s chodidlami rovnobežne: A s dlaňami na zemi, B s rukami v bok, C s rukami spojenými za chrbtom a D s chytením palcov na nohách. Temeno smeruje k zemi. https://najdijogu.sk/asany/prasarita-padottanasana/
+- Predklon nad prednú nohu (Pārśvottānāsana): Úzky výkročný stoj, dlane spojené za chrbtom (alebo chytené lakte) a predklon nad prednú nohu. Posledná zo stojacich pozícií pred ďalšou časťou zostavy. https://najdijogu.sk/asany/parsvottanasana/
+- Stoj na lopatkách (sviečka) (Sālamba Sarvāṅgāsana): Obrátená pozícia: nohy vystreté hore, váha na lopatkách a ramenách, nie na krku, dlane podopierajú chrbát. V aštange sa drží desať dychov. Pri ťažkostiach krčnej chrbtice, vysokom tlaku, glaukóme a v tehotenstve ju vynechaj. https://najdijogu.sk/asany/salamba-sarvangasana/
+- Pluh (Halāsana): Zo stoja na lopatkách položíš vystreté nohy za hlavu na zem, ruky môžu byť prepletené za chrbtom. https://najdijogu.sk/asany/halasana/
+- Kolená k ušiam (Karṇapīḍāsana): Z pluhu pokrčíš kolená a položíš ich k ušiam na zem, ruky ostávajú za chrbtom. https://najdijogu.sk/asany/karnapidasana/
+- Lotos na lopatkách (Ūrdhva Padmāsana): V stoji na lopatkách prekrížiš nohy do lotosu a dlane položíš pod kolená. https://najdijogu.sk/asany/urdhva-padmasana/
+- Embryo (lotos k hrudi) (Piṇḍāsana): Z lotosu na lopatkách spustíš kolená k hrudi a objímeš stehná rukami. https://najdijogu.sk/asany/pindasana/
+- Ryba (Matsyāsana): Vyrovnávacia pozícia po stoji na lopatkách: v ľahu na chrbte s nohami v lotose sa hrudník zdvihne, temeno sa oprie o zem a ruky chytia chodidlá. https://najdijogu.sk/asany/matsyasana/
+- Ryba s nohami hore (Uttāna Pādāsana): Z ryby vystrieš nohy šikmo hore a ruky natiahneš rovnobežne s nohami, temeno ostáva na zemi. https://najdijogu.sk/asany/uttana-padasana/
+- Kotúľ dozadu (Chakrāsana): Z ľahu na chrbte prekotúľaš nohy cez hlavu dozadu do nízkeho kliku. Kto si nie je istý, kotúľ vynechá a prejde na štyri. https://najdijogu.sk/asany/chakrasana/
+- Stoj na hlave (Śīrṣāsana): Obrátená pozícia na predlaktiach s prepletenými prstami a temenom na zemi, váha je hlavne na predlaktiach. V aštange sa drží desať dychov. Bez skúsenosti a dozoru učiteľa ju nerob; pri vysokom tlaku, glaukóme, ťažkostiach krčnej chrbtice a v tehotenstve ju vynechaj. https://najdijogu.sk/asany/sirsasana/
+- Stoj na hlave s nohami vodorovne (Ūrdhva Daṇḍāsana): V stoji na hlave spustíš vystreté nohy do vodorovnej polohy a držíš ich tam. https://najdijogu.sk/asany/urdhva-dandasana/
+- Poloha dieťaťa (Bālāsana): Sed na pätách s čelom na zemi a rukami pri tele alebo pred sebou. Oddychová pozícia, do ktorej sa môžeš vrátiť kedykoľvek počas cvičenia. https://najdijogu.sk/asany/balasana/
+- Zviazaný lotos (Baddha Padmāsana): Sed v lotose, ruky sa prekrížia za chrbtom a chytia palce na nohách. https://najdijogu.sk/asany/baddha-padmasana/
+- Jóga mudrá (predklon v zviazanom lotose) (Yoga Mudrā): Zo zviazaného lotosu sa predkloníš a bradu alebo čelo položíš k zemi. https://najdijogu.sk/asany/yoga-mudra/
+- Lotos (Padmāsana): Sed so skríženými nohami, chodidlá ležia na opačných stehnách, dlane na kolenách. V záverečnej sekvencii sa drží desať dychov. https://najdijogu.sk/asany/padmasana/
+- Zdvih v lotose (Utpluthiḥ): Z lotosu sa zaprieš dlaňami o zem a zdvihneš celé telo nad podložku, desať dychov. https://najdijogu.sk/asany/utpluthih/
+- Záverečné ležanie (Śavāsana): Ležíš na chrbte, ruky voľne pri tele dlaňami hore, oči zatvorené a dych voľný. Uzatvára každé cvičenie. https://najdijogu.sk/asany/savasana/
+- Mostík (Setu Bandhāsana): V ľahu na chrbte s pokrčenými kolenami a chodidlami na zemi pomaly zdvihneš panvu a zase ju položíš; v krátkom cvičení len do pohodlnej výšky. https://najdijogu.sk/asany/setu-bandhasana/
+- Koleno k hrudi (Ardha Apānāsana): V ľahu na chrbte pritiahneš jedno koleno rukami k hrudi, druhá noha ostáva pokrčená s chodidlom na zemi. https://najdijogu.sk/asany/ardha-apanasana/
+- Kolená k hrudi (Apānāsana): V ľahu na chrbte pritiahneš obe kolená rukami k hrudi a jemne ich priťahuješ s výdychom. https://najdijogu.sk/asany/apanasana/
+- Krava (Bitilāsana): Na štyroch s nádychom necháš brucho klesnúť k zemi a hrudník posunieš dopredu. Strieda sa s mačkou. https://najdijogu.sk/asany/bitilasana/
+- Mačka (Mārjaryāsana): Na štyroch s výdychom vyhrbíš chrbát do oblúka a bradu priblížiš k hrudi. Strieda sa s kravou; dá sa robiť aj na stoličke. https://najdijogu.sk/asany/marjaryasana/
+- Pohodlný sed (Sukhāsana): Sed so skríženými nohami, chrbát vzpriamený, ruky na kolenách. Ak je to nepohodlné, sadni si na zrolovanú deku. https://najdijogu.sk/asany/sukhasana/
+- Rotácia v sede (Parivṛtta Sukhāsana): V pohodlnom sede s nádychom predĺžiš chrbát a s výdychom sa jemne otočíš do strany, len kam je to pohodlné. https://najdijogu.sk/asany/parivrtta-sukhasana/
+- Motýľ v ľahu (Supta Baddha Koṇāsana): V ľahu na chrbte spojíš chodidlá a necháš kolená voľne klesnúť do strán, bez napätia v bedrách. https://najdijogu.sk/asany/supta-baddha-konasana/
