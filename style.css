@@ -84,6 +84,11 @@ input[type=range] { width: 100%; margin-top: 6px; accent-color: var(--zelena); }
 .cv-stred { flex: 1; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px; padding: 0 5vw; min-height: 0; }
 #cv-svg { width: 100%; height: 100%; max-height: 70vh; }
 #cv-svg .zem { stroke: #2c3b35; stroke-width: 2; }
+/* zvýraznenie pohybu: šípky sa jemne rozsvietia a pulzujú, aby bolo vidno aj malý pohyb (ramená, predĺženie chrbta) */
+.znaky.blika { animation: znak-in .5s ease-out, znak-puls 1.2s ease-in-out .5s infinite alternate; }
+@keyframes znak-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes znak-puls { from { opacity: 1; } to { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .znaky.blika { animation: none; } }
 .cv-count { font-family: Georgia, serif; font-size: clamp(2.4rem, 7vw, 6rem); color: var(--okr); line-height: 1; }
 .cv-nazov { font-size: clamp(1.4rem, 3.4vw, 3rem); font-weight: 600; margin-top: 8px; line-height: 1.15; }
 .cv-nazov-sk { font-size: clamp(1rem, 2.2vw, 1.8rem); color: #b8c6bf; margin-top: 4px; }
