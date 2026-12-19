@@ -108,7 +108,7 @@ if ($view === 'clanok') {
 ?><!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h($titul) ?> · najdijogu.sk</title><meta name="description" content="<?= h($popisMeta) ?>">
-<link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css">
+<link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css?v=2">
 <meta name="robots" content="<?= $robots ?>"><?php if ($kanon): ?><link rel="canonical" href="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?>
 <meta property="og:type" content="<?= $view === 'clanok' ? 'article' : 'website' ?>"><meta property="og:site_name" content="najdijogu.sk"><meta property="og:locale" content="sk_SK"><meta property="og:title" content="<?= h($titul) ?>"><meta property="og:description" content="<?= h($popisMeta) ?>"><?php if ($kanon): ?><meta property="og:url" content="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?><meta property="og:image" content="<?= h($ogObr) ?>"><meta name="twitter:card" content="summary_large_image">
 <?php if ($ld): ?><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => $ld], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script><?php endif; ?>
