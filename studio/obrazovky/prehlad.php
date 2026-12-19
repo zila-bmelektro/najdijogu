@@ -4,7 +4,7 @@ if (empty($partner['popis']) || empty($partner['adresa'])) $kroky[] = ['profil',
 if (empty($partner['sluzby'])) $kroky[] = ['sluzby', 'Pridajte služby a ceny'];
 if (empty($partner['google_place_id'])) $kroky[] = ['google', 'Pripojte Google profil, aby sa zobrazilo hodnotenie'];
 if (!$cl) $kroky[] = ['clanky', 'Zadajte prvý námet na článok'];
-if (!nj_partner_aktivny($partner)) $kroky[] = ['predplatne', 'Aktivujte Partner 12 — zvýraznenie, články, štatistiky'];
+if (!nj_partner_aktivny($partner)) $kroky[] = ['predplatne', 'Aktivujte Partner (od 19 €/mes.) — zvýraznenie, 4 články mesačne'];
 ?>
 <h1><?= h($partner['nazov']) ?> <small class="stav stav-<?= h($partner['stav']) ?>"><?= ['nova'=>'nová','registrovana'=>'čaká na schválenie','schvalena'=>'schválená','pozastavena'=>'pozastavená'][$partner['stav']] ?? h($partner['stav']) ?></small> <small class="balik"><?= h(NJ_BALIKY[$partner['balik']]['nazov']) ?><?= nj_partner_aktivny($partner) ? ' do ' . nj_datum($partner['plati_do']) : '' ?></small></h1>
 <div class="dlazdice">

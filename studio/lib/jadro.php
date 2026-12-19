@@ -10,9 +10,50 @@ const NJ_DOMENA   = 'najdijogu.sk';
 const NJ_STUDIO   = 'https://studio.najdijogu.sk';
 const NJ_WEB      = 'https://najdijogu.sk';
 const NJ_ADMINI   = ['zila@bmelektro.sk', 'info@bmelektro.sk'];
-const NJ_BALIKY   = ['listing' => ['nazov' => 'Listing', 'cena' => 0], 'partner12' => ['nazov' => 'Partner 12', 'cena' => 288], 'pro' => ['nazov' => 'Partner Pro', 'cena' => 588]];
+/* Ceny bez DPH (rozhodnutie 13.12.2026): Partner 19 €/mes. alebo 190 €/rok, Pro 39 €/mes. alebo 390 €/rok.
+   Kľúč 'partner12' ostáva kvôli uloženým dátam. 'cena' = 12 mesiacov, 'mesacne' = 1 mesiac. */
+const NJ_BALIKY   = ['listing' => ['nazov' => 'Listing', 'cena' => 0, 'mesacne' => 0], 'partner12' => ['nazov' => 'Partner', 'cena' => 190, 'mesacne' => 19], 'pro' => ['nazov' => 'Partner Pro', 'cena' => 390, 'mesacne' => 39]];
+function nj_cena(string $balik, int $mesiace): int { return $mesiace === 1 ? NJ_BALIKY[$balik]['mesacne'] : NJ_BALIKY[$balik]['cena']; }
+function nj_obdobie(int $mesiace): string { return $mesiace === 1 ? '1 mesiac' : '12 mesiacov'; }
 const NJ_STYLY    = ['Ashtanga', 'Vinyasa', 'Hatha', 'Yin', 'Power', 'Iyengar', 'Kundalini', 'Hot joga', 'Jóga pre tehotné', 'Detská joga', 'Meditácia', 'Pránajáma'];
 
+/* Štýly: pevný zoznam + vlastné („Iný štýl“), ktoré si jogovňa dopíše sama (max 3, 2–30 znakov). */
+function nj_styly_z_formulara(array $post): array {
+    $styly = array_values(array_intersect(NJ_STYLY, (array)($post['styly'] ?? [])));
+    $vlastne = preg_split('/[,;\n]+/u', (string)($post['styl_iny'] ?? '')) ?: [];
+    foreach ($vlastne as $v) {
+        $v = trim(preg_replace('/\s+/u', ' ', strip_tags($v)));
+        if (mb_strlen($v) < 2 || mb_strlen($v) > 30) continue;
+        $v = mb_strtoupper(mb_substr($v, 0, 1)) . mb_substr($v, 1);
+        foreach (NJ_STYLY as $s) if (mb_strtolower($s) === mb_strtolower($v)) $v = $s; // „hatha“ → Hatha
+        if (!in_array($v, $styly, true)) $styly[] = $v;
+        if (count(array_diff($styly, NJ_STYLY)) >= 3) break;
+    }
+    return $styly;
+}
+function nj_styly_vlastne(array $styly): string { return implode(', ', array_diff($styly, NJ_STYLY)); }
+/* Všetky štýly pre filter: pevné + vlastné zo schválených jogovní. */
+function nj_styly_vsetky(): array {
+    $x = NJ_STYLY;
+    foreach (nj_partneri() as $p) if (($p['stav'] ?? '') === 'schvalena') foreach ($p['styly'] ?? [] as $s) if (!in_array($s, $x, true)) $x[] = $s;
+    return $x;
+}
+/* Poradie v zozname: Pro (top pozícia) > Partner 12 > bezplatný listing. */
+function nj_partner_poradie(array $p): int { return nj_partner_aktivny($p) ? (($p['balik'] ?? '') === 'pro' ? 2 : 1) : 0; }
+/* Prihlásenie odkazom z e-mailu (bez Google účtu). Token v súbore len ako hash, platí 30 min, jednorazový. */
+function nj_login_odkaz(string $email, string $spat = '/'): string {
+    $t = bin2hex(random_bytes(16));
+    nj_uprav('login_tokeny', function ($x) use ($t, $email, $spat) {
+        $x = array_filter($x, fn($v) => ($v['do'] ?? 0) > time());
+        $x[hash('sha256', $t)] = ['email' => mb_strtolower($email), 'do' => time() + 1800, 'spat' => $spat];
+        return $x;
+    });
+    return NJ_STUDIO . '/api/odkaz.php?t=' . $t;
+}
+function nj_prihlas(string $email, string $meno = '', string $obrazok = ''): void {
+    nj_session(); session_regenerate_id(true);
+    $_SESSION['ja'] = ['email' => mb_strtolower($email), 'meno' => $meno, 'obrazok' => $obrazok, 'cas' => date('c')];
+}
 function nj_data_dir(): string {
     static $d = null;
     if ($d === null) {
