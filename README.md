@@ -31,3 +31,10 @@ Hosting **WebSupport `bmelektro`**, doména pripojená štandardne, docroot `/na
 - Opakovanie = skupina `{ opak, hovor, tip, kroky:[…] }` (napr. mačka–krava 8×); od 2. opakovania hlas povie len `kr`, po `hovor` opakovaniach už len tóny; `ticho:true` = krok sa nehovorí; `tip` sa len zobrazí.
 - Pózy: voliteľný bod `s` (stred chrbta, oblúk pri mačke/krave), stolička cez `REKVIZITY` + `REKVIZITY_TVAR`. Náhľad `_film.html` rozvinie skupiny 2×.
 - Texty, zostavy a bezpečnostné upozornenie: len podľa velenia `PROJEKTY/P-2026-11-najdijogu-kratke-jogy.md` §1a–§3 (žiadne zdravotné sľuby).
+
+## SEO a AI vyhľadávanie (13.12.2026)
+- **Statické stránky** `/cvicenia/` (zostavy krok za krokom, HowTo JSON-LD) a `/asany/` (slovník ásan, DefinedTerm) + `llms.txt`, `llms-full.txt` a `seo-stranky.json` generuje `node nastroje/seo-generuj.mjs` zo `sekvencie.js`. **Po každej zmene `sekvencie.js` ho spusti a výsledok commitni.** Nová ásana bez popisu v `ASANY` (v generátore) skončí chybou.
+- `/sitemap.xml` = `sitemap.php` (statické stránky + schválené jogovne, mestá `/joga/<mesto>`, články). Statický `sitemap.xml` už nie je.
+- `/joga/<mesto>` = stránka mesta (len mestá so schválenou jogovňou, inak 404). Filtrované výsledky `/jogovne/?…` majú `noindex`.
+- Hodnotenie z Google sa zobrazuje, ale **nie** je v schema.org (Google zakazuje značkovať hodnotenia prevzaté z iného webu).
+- `robots.txt` výslovne púšťa AI vyhľadávače (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended…). OG obrázok: `og/najdijogu.png`.
