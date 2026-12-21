@@ -16,7 +16,7 @@ function nj_ai_koncept(array $partner, array $clanok): ?array {
     $ch = curl_init('https://api.anthropic.com/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 120,
         CURLOPT_HTTPHEADER => ['content-type: application/json', 'x-api-key: ' . $key, 'anthropic-version: 2023-06-01'],
-        CURLOPT_POSTFIELDS => json_encode(['model' => 'claude-sonnet-4-5', 'max_tokens' => 3500, 'system' => $system, 'tools' => [$tool], 'tool_choice' => ['type' => 'tool', 'name' => 'clanok'], 'messages' => [['role' => 'user', 'content' => $user]]])]);
+        CURLOPT_POSTFIELDS => json_encode(['model' => 'claude-sonnet-5-5', 'max_tokens' => 3500, 'system' => $system, 'tools' => [$tool], 'tool_choice' => ['type' => 'tool', 'name' => 'clanok'], 'messages' => [['role' => 'user', 'content' => $user]]])]);
     $raw = curl_exec($ch); $err = curl_error($ch); curl_close($ch);
     $r = json_decode((string)$raw, true); $j = null;
     foreach ($r['content'] ?? [] as $blok) if (($blok['type'] ?? '') === 'tool_use') { $j = $blok['input'] ?? null; break; }
@@ -29,7 +29,7 @@ function nj_ai_namety(array $partner): array {
     $ch = curl_init('https://api.anthropic.com/v1/messages');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 40,
         CURLOPT_HTTPHEADER => ['content-type: application/json', 'x-api-key: ' . $key, 'anthropic-version: 2023-06-01'],
-        CURLOPT_POSTFIELDS => json_encode(['model' => 'claude-sonnet-4-5', 'max_tokens' => 600, 'messages' => [['role' => 'user', 'content' => "Navrhni 5 námetov na články pre jogovňu {$partner['nazov']} ({$partner['mesto']}, štýly: " . implode(', ', $partner['styly'] ?: ['joga']) . "). Cieľ: prilákať začiatočníkov a ľudí z okolia, SEO na slovenské vyhľadávanie. Každý námet = 1 riadok, max 12 slov, po slovensky, bez číslovania a bez úvodu."]]])]);
+        CURLOPT_POSTFIELDS => json_encode(['model' => 'claude-sonnet-5-5', 'max_tokens' => 600, 'messages' => [['role' => 'user', 'content' => "Navrhni 5 námetov na články pre jogovňu {$partner['nazov']} ({$partner['mesto']}, štýly: " . implode(', ', $partner['styly'] ?: ['joga']) . "). Cieľ: prilákať začiatočníkov a ľudí z okolia, SEO na slovenské vyhľadávanie. Každý námet = 1 riadok, max 12 slov, po slovensky, bez číslovania a bez úvodu."]]])]);
     $r = json_decode((string)curl_exec($ch), true); curl_close($ch);
     $riadky = array_filter(array_map('trim', explode("\n", $r['content'][0]['text'] ?? '')));
     return array_slice(array_map(fn($x) => ltrim($x, "-•*0123456789. "), $riadky), 0, 5);
