@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Náhľad krátkych cvičení: každý krok = predchádzajúca póza (sivo) + cieľová póza + zvýraznenie pohybu.
+     Otvor cez lokálny server z koreňa repa: nastroje/nahlad-cvikov.html?b=KANCELARIA (bez ?b = všetky krátke programy) -->
+<html lang="sk"><head><meta charset="utf-8"><title>Náhľad cvikov</title>
+<style>
+body { background:#0f1a17; color:#f3efe4; font:13px system-ui, sans-serif; margin:12px; }
+h2 { margin:18px 0 6px; } .mriezka { display:grid; grid-template-columns:repeat(var(--s), 1fr); gap:8px; }
+figure { margin:0; background:#16241f; border-radius:8px; padding:4px; } figcaption { padding:2px 6px 4px; min-height:2.6em; }
+svg { width:100%; display:block; } .zem { stroke:#2c3b35; stroke-width:2; } .duch { opacity:.22; }
+</style></head><body>
+<div id="obsah"></div>
+<script src="../sekvencie.js"></script><script src="../postava.js"></script>
+<script>
+const q = new URLSearchParams(location.search), par = q.get("b"), stlpce = q.get("s") || 4;
+document.documentElement.style.setProperty("--s", stlpce);
+const bloky = par ? par.split(",") : Object.keys(SEKVENCIE).filter(b => SEKVENCIE[b].kratky);
+const obsah = document.getElementById("obsah");
+bloky.forEach(b => {
+  const S = SEKVENCIE[b]; obsah.insertAdjacentHTML("beforeend", `<h2>${b} – ${S.nazovSk}</h2><div class="mriezka" id="m-${b}"></div>`);
+  const m = document.getElementById("m-" + b); let pred = { poza: S.zaciatok, zrkadlo: false };
+  S.kroky.forEach(k => (k.opak ? k.kroky.map(x => ({ ...x, tip: x.tip || k.tip, znak: x.znak || k.znak })) : [k]).forEach(x => {
+    const f = document.createElement("figure");
+    f.innerHTML = `<svg viewBox="0 0 254 200"><g class="duch"></g><g class="hl"></g></svg><figcaption><b>${x.poza}</b>${x.zrkadlo ? " (" + x.zrkadlo + ")" : ""} · ${x.d}<br>${x.sk}</figcaption>`;
+    m.appendChild(f);
+    const duch = new Postava(f.querySelector(".duch"), "#9fb0a8"); duch.skoc(pred.poza, pred.zrkadlo);
+    const p = new Postava(f.querySelector(".hl"), "#f3efe4"); p.skoc(x.poza, x.zrkadlo); p.znaky(x.znak, x.zrkadlo);
+    f.querySelector(".duch .zem").remove();
+    pred = x;
+  }));
+});
+</script></body></html>

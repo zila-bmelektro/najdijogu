@@ -1,6 +1,6 @@
 # najdijogu.sk – zostavy jogy krok za krokom
 
-> Úplný textový obsah zostáv z https://najdijogu.sk/cvicenia/ (vygenerované 2026-12-13). Pohyb „nádych/výdych" = jeden pohyb na jeden dych; výdrž = počet dychov v pozícii. Predvolené tempo aštangy 5 s nádych a 5 s výdych, mení sa v aplikácii.
+> Úplný textový obsah zostáv z https://najdijogu.sk/cvicenia/ (vygenerované 2026-12-24). Pohyb „nádych/výdych" = jeden pohyb na jeden dych; výdrž = počet dychov v pozícii. Predvolené tempo aštangy 5 s nádych a 5 s výdych, mení sa v aplikácii.
 
 ## Pozdrav slnku A (Surya Namaskara A)
 
