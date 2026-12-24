@@ -17,11 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $c['html'] = nj_cisty_html((string)$_POST['html']);
         $c['meta'] = mb_substr(strip_tags(trim((string)($_POST['meta'] ?? ''))), 0, 160);
         if (!$c['slug']) $c['slug'] = nj_slug($c['nadpis']);
-        if (isset($_POST['schval'])) {
+        if (isset($_POST['schval']) && $c['stav'] === 'koncept') {
             $c['schvalene_cas'] = date('c'); nj_audit('clanok_schvalenie', ['partner' => $partner['id'], 'clanok' => $c['id']]);
             /* samoobsluha: schválená jogovňa s aktívnym balíkom publikuje hneď sama; admin dostane len info a môže článok stiahnuť.
-               Ostatné (bezplatný listing, jogovňa ešte neschválená) idú do fronty admina ako doteraz. */
-            if ($partner['stav'] === 'schvalena' && nj_partner_aktivny($partner)) {
+               Ostatné (bezplatný listing, jogovňa ešte neschválená, článok raz vrátený alebo stiahnutý adminom) idú do fronty admina ako doteraz. */
+            if ($partner['stav'] === 'schvalena' && nj_partner_aktivny($partner) && empty($c['kontrola_admina'])) {
                 $c['stav'] = 'publikovany'; $c['publikovane'] = $c['publikovane'] ?? date('c'); $c['publikoval'] = 'partner';
                 nj_audit('clanok_publikovanie', ['partner' => $partner['id'], 'clanok' => $c['id'], 'detail' => 'samoobsluha']);
                 $url = NJ_WEB . '/jogovne/' . $partner['slug'] . '/clanky/' . $c['slug'];
@@ -57,7 +57,7 @@ $st = nj_stat_citaj($partner['id'], 365)['spolu_objekty'] ?? [];
 <label>Text článku (HTML: odseky, nadpisy h2, zoznamy) <textarea name="html" rows="22" id="html-editor"><?= h($c['html']) ?></textarea></label>
 <label>Popis pre vyhľadávače (do 155 znakov) <input name="meta" value="<?= h($c['meta']) ?>" maxlength="160"></label>
 <div class="akcie">
-<?php if ($c['stav'] === 'koncept'): ?><button class="btn primar" name="schval" value="1"><?= ($partner['stav'] === 'schvalena' && nj_partner_aktivny($partner)) ? 'Schváliť a publikovať' : 'Schváliť na publikovanie' ?></button><?php endif; ?>
+<?php if ($c['stav'] === 'koncept'): ?><button class="btn primar" name="schval" value="1"><?= ($partner['stav'] === 'schvalena' && nj_partner_aktivny($partner) && empty($c['kontrola_admina'])) ? 'Schváliť a publikovať' : 'Schváliť na publikovanie' ?></button><?php endif; ?>
 <button class="btn" name="uloz" value="1">Uložiť úpravy</button>
 <?php if ($c['stav'] === 'schvalene'): ?><span class="drobne">Schválené <?= nj_datum($c['schvalene_cas'] ?? null) ?> · čaká na publikovanie (do 24 h).</span><?php endif; ?>
 <button class="btn" name="zmaz" value="1" onclick="return confirm('Zmazať článok?')">Zmazať</button>

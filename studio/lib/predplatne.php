@@ -9,6 +9,9 @@ function nj_aktivuj_balik(string $partnerId, string $balik, string $zdroj, ?int 
         if (empty($all[$partnerId])) return $all;
         $p = &$all[$partnerId];
         $od = (!empty($p['plati_do']) && strtotime($p['plati_do']) > time()) ? strtotime($p['plati_do']) : time();
+        /* zmena balíka počas platnosti: zvyšok obdobia prepočítame pomerom ročných cien (mesiac Pro nesmie zmeniť rok Partnera na rok Pro) */
+        $stary = $p['balik'] ?? 'listing';
+        if ($od > time() && $stary !== $balik && !empty(NJ_BALIKY[$stary]['cena']) && !empty(NJ_BALIKY[$balik]['cena'])) $od = time() + (int)round(($od - time()) * NJ_BALIKY[$stary]['cena'] / NJ_BALIKY[$balik]['cena']);
         $p['balik'] = $balik; $p['plati_do'] = date('Y-m-d', strtotime("+$mesiace months", $od)); $p['neobnovovat'] = false; $p['mesiace'] = $mesiace;
         if ($p['stav'] === 'registrovana' || $p['stav'] === 'nova') $p['stav'] = 'schvalena';
         $p['platby'][] = ['kedy' => date('c'), 'balik' => $balik, 'zdroj' => $zdroj, 'mesiace' => $mesiace, 'plati_do' => $p['plati_do']];
