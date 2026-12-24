@@ -11,7 +11,7 @@ $pridaj('/jogovne/', null, 0.8);
 $pridaj('/jogovne/pridat', null, 0.4);
 $mesta = [];
 foreach (nj_partneri() as $p) {
-    if (($p['stav'] ?? '') !== 'schvalena') continue;
+    if (!in_array($p['stav'] ?? '', ['schvalena', 'nevlastnena'], true)) continue;
     $pridaj('/jogovne/' . $p['slug'], $p['upravene'] ?? null, 0.7);
     if (!empty($p['mesto'])) { $m = nj_slug($p['mesto']); $mesta[$m] = max($mesta[$m] ?? '', (string)($p['upravene'] ?? '')); }
     foreach (nj_clanky($p['id']) as $c) if (($c['stav'] ?? '') === 'publikovany') $pridaj('/jogovne/' . $p['slug'] . '/clanky/' . $c['slug'], $c['upravene'] ?? ($c['publikovane'] ?? null), 0.5);
