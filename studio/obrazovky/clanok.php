@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../lib/ai.php';
+require_once __DIR__ . '/../lib/html.php';
 $c = nj_clanok((string)($_GET['id'] ?? ''));
 if (!$c || $c['partner'] !== $partner['id']) { nj_sprava('Článok sa nenašiel.', 'chyba'); nj_presmeruj('clanky'); }
 if (!empty($_GET['generuj']) && $c['stav'] === 'namet') {
@@ -13,8 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['uloz']) || isset($_POST['schval'])) {
         $c['nadpis'] = mb_substr(strip_tags(trim((string)$_POST['nadpis'])), 0, 120);
         $c['perex'] = mb_substr(strip_tags(trim((string)$_POST['perex'])), 0, 300);
-        $c['html'] = strip_tags((string)$_POST['html'], '<p><h2><h3><ul><ol><li><strong><em><br><blockquote><a>');
-        $c['html'] = preg_replace('/<a\s[^>]*?(href="https?:\/\/[^"]+")[^>]*>/i', '<a $1 rel="nofollow">', $c['html']);
+        $c['html'] = nj_cisty_html((string)$_POST['html']);
         $c['meta'] = mb_substr(strip_tags(trim((string)($_POST['meta'] ?? ''))), 0, 160);
         if (!$c['slug']) $c['slug'] = nj_slug($c['nadpis']);
         if (isset($_POST['schval'])) {
