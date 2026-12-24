@@ -2,6 +2,7 @@
 /* AI koncept článku (Anthropic Messages API, kľúč data/anthropic_api.txt). Model: claude-sonnet (rýchly, lacný pre 700 slov).
    Vráti ['nadpis','perex','html','meta'] alebo null. Volá sa synchrónne z kokpitu (10–25 s) — partner vidí spinner. */
 require_once __DIR__ . '/jadro.php';
+require_once __DIR__ . '/html.php';
 
 function nj_ai_koncept(array $partner, array $clanok): ?array {
     $key = nj_tajomstvo('anthropic_api'); if (!$key) return null;
@@ -21,7 +22,7 @@ function nj_ai_koncept(array $partner, array $clanok): ?array {
     $r = json_decode((string)$raw, true); $j = null;
     foreach ($r['content'] ?? [] as $blok) if (($blok['type'] ?? '') === 'tool_use') { $j = $blok['input'] ?? null; break; }
     if (!$j || empty($j['html']) || empty($j['nadpis'])) { nj_audit('ai_chyba', ['detail' => mb_substr($err ?: json_encode($r['error'] ?? array_slice((array)$r, 0, 3), JSON_UNESCAPED_UNICODE), 0, 300)]); return null; }
-    $j['html'] = strip_tags($j['html'], '<p><h2><h3><ul><ol><li><strong><em><br><blockquote>');
+    $j['html'] = nj_cisty_html($j['html']);
     return ['nadpis' => mb_substr(strip_tags($j['nadpis']), 0, 120), 'perex' => mb_substr(strip_tags($j['perex'] ?? ''), 0, 300), 'html' => $j['html'], 'meta' => mb_substr(strip_tags($j['meta'] ?? ''), 0, 160)];
 }
 function nj_ai_namety(array $partner): array {

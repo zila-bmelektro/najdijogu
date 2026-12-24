@@ -19,7 +19,7 @@ $aktivny = nj_partner_aktivny($partner); $mesiac = count(array_filter($cl, fn($c
 $limit = $partner['balik'] === 'pro' ? 8 : ($aktivny ? 4 : 1);
 ?>
 <h1>Články</h1>
-<p class="drobne">Tento mesiac: <?= $mesiac ?> z <?= $limit ?> námetov<?= $aktivny ? '' : ' (bezplatný listing má 1 článok mesačne, Partner 12 štyri)' ?>. Postup: námet → AI napíše koncept → vy ho upravíte a schválite → my publikujeme pod hlavičkou vašej jogovne na najdijogu.sk.</p>
+<p class="drobne">Tento mesiac: <?= $mesiac ?> z <?= $limit ?> námetov<?= $aktivny ? '' : ' (bezplatný listing má 1 článok mesačne, Partner štyri, Pro osem)' ?>. Postup: námet → AI napíše koncept → vy ho upravíte a schválite → <?= ($partner['stav'] === 'schvalena' && $aktivny) ? 'článok sa hneď zverejní' : 'my ho zverejníme (do 24 h)' ?> pod hlavičkou vašej jogovne na najdijogu.sk.</p>
 <div class="karta">
 <form method="post" class="formular"><input type="hidden" name="csrf" value="<?= nj_csrf() ?>">
 <label>Nový námet (o čom má článok byť) <input name="namet" maxlength="600" placeholder="Ako začať s jogou po štyridsiatke" <?= $mesiac >= $limit ? 'disabled' : '' ?> list="navrhy"></label>
