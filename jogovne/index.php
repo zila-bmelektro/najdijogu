@@ -83,7 +83,7 @@ if ($view === 'zoznam') {
     foreach (nj_partneri() as $p) {
         if (!in_array($p['stav'], ['schvalena', 'nevlastnena'], true)) continue;
         if ($styl && !in_array($styl, $p['styly'], true)) continue;
-        if ($mestoQ && !str_contains(mb_strtolower($p['mesto'] . ' ' . $p['adresa']), $mestoQ)) continue;
+        if ($mestoQ && !str_contains(nj_slug($p['mesto'] . ' ' . $p['adresa']), nj_slug($mestoQ))) continue; // aj bez diakritiky
         $zoznam[] = $p;
     }
     usort($zoznam, 'nj_zorad');
@@ -135,7 +135,7 @@ $otazky = [
     ['Na najdijogu.sk je už profil našej jogovne. Prečo?', 'Niektoré profily pripravujeme vopred z verejných zdrojov, najmä z webu jogovne, a označujeme ich ako neoverené. Prevzatím ich získate do svojej správy. Ak profil nechcete, na jeho stránke je tlačidlo na odstránenie.'],
     ['Ako overíte, že jogovňu zastupujem?', 'Najrýchlejšie podľa e-mailu z domény vášho webu. Inak vám zavoláme.'],
     ['Zoberiete nám rezervácie?', 'Nie. Tlačidlo rezervácie vedie do vášho systému, telefón a web priamo k vám. Provízie z lekcií neberieme.'],
-    ['Čo robí AI v článkoch?', 'Zadáte námet, AI pripraví návrh. Vy ho upravíte a zverejníte. Bez vášho kliknutia sa nezverejní nič.'],
+    ['Čo robí AI v článkoch?', 'Zadáte námet, AI pripraví návrh a vy ho upravíte a schválite. S aktívnym plateným balíkom ho zverejníte rovno, inak ho zverejníme po našej kontrole.'],
 ];
 if ($view === 'pre') { $ld[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($o) => ['@type' => 'Question', 'name' => $o[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $o[1]]], $otazky)]; $ld[] = $omrv([['najdijogu.sk', '/'], ['Pre jogovne', '/pre-jogovne']]); }
 if ($view === 'zoznam' && !$filtrovane) $ld[] = ['@type' => 'CollectionPage', 'name' => $titul, 'url' => NJ_WEB . '/jogovne/', 'inLanguage' => 'sk', 'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => array_map($polozka, $zoznam, array_keys($zoznam))]];
@@ -260,7 +260,7 @@ if ($view === 'clanok') {
 <div class="dvojica"><label>E-mail (bude vaše prihlásenie) <input name="email" type="email" required maxlength="120" value="<?= h($_POST['email'] ?? '') ?>"></label><label>Telefón (na overenie) <input name="telefon" maxlength="40" value="<?= h($_POST['telefon'] ?? '') ?>"></label></div>
 <label>Poznámka (nepovinné) <textarea name="sprava" rows="3" maxlength="600"><?= h($_POST['sprava'] ?? '') ?></textarea></label>
 <input name="web2" style="display:none" tabindex="-1" autocomplete="off">
-<label class="prepinac"><input type="checkbox" name="suhlas" value="1" required> Potvrdzujem, že jogovňu zastupujem, a súhlasím s <a href="/pravne/podmienky.html" target="_blank">podmienkami</a> a <a href="/pravne/ochrana-udajov.html" target="_blank">spracovaním údajov</a> na overenie.</label>
+<label class="prepinac"><input type="checkbox" name="suhlas" value="1" required> <span>Potvrdzujem, že jogovňu zastupujem, a súhlasím s <a href="/pravne/podmienky.html" target="_blank">podmienkami</a> a <a href="/pravne/ochrana-udajov.html" target="_blank">spracovaním údajov</a> na overenie.</span></label>
 <button class="btn primar">Poslať žiadosť (zadarmo)</button>
 <p class="drobne">Najrýchlejšie overíme e-mail z domény vášho webu<?= $partner['web'] ? ' (' . h(preg_replace('/^www\./', '', (string)parse_url($partner['web'], PHP_URL_HOST))) . ')' : '' ?>. Inak vám zavoláme.</p>
 </form>
@@ -304,7 +304,7 @@ if ($view === 'clanok') {
 <h2>Prečo si profil prevziať</h2>
 <div class="pj-karty">
 <div class="karta"><h3>Správne údaje</h3><p>Rozvrh, ceny aj telefón upravíte kedykoľvek sami. Nikto nepríde na lekciu, ktorá už nie je.</p></div>
-<div class="karta"><h3>Ponuka pre nováčikov</h3><p>Akciu, napríklad prvú lekciu zadarmo, vidí človek priamo pri vašej jogovni. Po skončení sama zmizne.</p></div>
+<div class="karta"><h3>Ponuka pre nováčikov</h3><p>Akciu, napríklad prvú lekciu zadarmo, vidí človek priamo pri vašej jogovni. Keď jej dáte dátum konca, po ňom sama zmizne.</p></div>
 <div class="karta"><h3>Rezervácie ostávajú vaše</h3><p>Tlačidlo vedie do vášho rezervačného systému. Províziu z lekcií neberieme.</p></div>
 <div class="karta"><h3>Vidíte, čo to prináša</h3><p>V štatistikách uvidíte počet zobrazení a klikov na web, telefón a rezerváciu.</p></div>
 </div>
