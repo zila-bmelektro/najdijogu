@@ -3,7 +3,7 @@
    Cesty (cez .htaccess): /jogovne/ · /jogovne/pridat · /jogovne/<slug> · /jogovne/<slug>/clanky/<clanok> · /jogovne/udalost (POST štatistika)
    · /joga/<mesto> (= ?c=mesto/<mesto>, stránka mesta pre SEO; len mestá so schválenou jogovňou, inak 404)
    · /jogovne/kraj/<kraj> · /jogovne/okres/<okres> (mapa a zoznam územia; bez jogovne noindex) */
-require __DIR__ . '/../studio/lib/uzemie.php';
+require __DIR__ . '/../studio/lib/uzemie.php'; require __DIR__ . '/../studio/lib/google.php';
 $cesta = trim((string)($_GET['c'] ?? ''), '/'); $casti = $cesta === '' ? [] : explode('/', $cesta);
 $view = 'zoznam'; $partner = null; $clanok = null;
 if (($casti[0] ?? '') === 'pridat') $view = 'pridat';
@@ -75,26 +75,17 @@ if (in_array($view, ['prevziat', 'nahlasit'], true) && $_SERVER['REQUEST_METHOD'
     }
 }
 /* ---- zoznam: poloha + filtre ---- */
-$lat = isset($_GET['lat']) ? (float)$_GET['lat'] : null; $lng = isset($_GET['lng']) ? (float)$_GET['lng'] : null;
-$okruh = max(2, min(200, (int)($_GET['km'] ?? 25))); $stylyVsetky = nj_styly_vsetky(); $styl = in_array($_GET['styl'] ?? '', $stylyVsetky, true) ? $_GET['styl'] : ''; $minR = (float)($_GET['min'] ?? 0); $radenie = $_GET['r'] ?? 'vzdialenost'; $mestoQ = mb_strtolower(trim((string)($_GET['mesto'] ?? '')));
+/* poloha návštevníka sem nechodí: vzdialenosti počíta jogovne.js priamo v prehliadači */
+$stylyVsetky = nj_styly_vsetky(); $styl = in_array($_GET['styl'] ?? '', $stylyVsetky, true) ? $_GET['styl'] : ''; $mestoQ = mb_strtolower(trim((string)($_GET['mesto'] ?? '')));
 $zoznam = [];
 if ($view === 'zoznam') {
     foreach (nj_partneri() as $p) {
         if (!in_array($p['stav'], ['schvalena', 'nevlastnena'], true)) continue;
         if ($styl && !in_array($styl, $p['styly'], true)) continue;
-        if ($minR && (float)($p['google_rating'] ?? 0) < $minR) continue;
         if ($mestoQ && !str_contains(mb_strtolower($p['mesto'] . ' ' . $p['adresa']), $mestoQ)) continue;
-        $p['km'] = ($lat && $lng && $p['lat']) ? nj_vzdialenost($lat, $lng, (float)$p['lat'], (float)$p['lng']) : null;
-        if ($lat && $lng && $p['km'] !== null && $p['km'] > $okruh) continue;
-        $p['skore'] = ($p['google_rating'] ?? 0) * log(1 + ($p['google_pocet'] ?? 0)); // rating × váha počtu recenzií
         $zoznam[] = $p;
     }
-    usort($zoznam, function ($a, $b) use ($radenie) {
-        $pa = nj_partner_poradie($a); $pb = nj_partner_poradie($b); if ($pa !== $pb) return $pb <=> $pa; // Pro (top pozícia) > Partner 12 > listing
-        if ($radenie === 'hodnotenie') return $b['skore'] <=> $a['skore'];
-        if ($a['km'] !== null && $b['km'] !== null) return $a['km'] <=> $b['km'];
-        return strcmp($a['nazov'], $b['nazov']);
-    });
+    usort($zoznam, 'nj_zorad');
     foreach ($zoznam as $p) nj_stat_zapis($p['id'], 'zobrazenie_v_zozname');
 }
 /* ---- mestá: stránka /joga/<mesto> + odkazy „Joga podľa mesta“ (len mestá so schválenou jogovňou) ---- */
@@ -105,8 +96,8 @@ $mestoSlug = $view === 'mesto' ? preg_replace('/[^a-z0-9-]/', '', $casti[1]) : '
 if ($view === 'mesto') {
     if (!$mestoNazov) { http_response_code(404); $view = '404'; }
     else {
-        foreach (nj_partneri() as $p) if (nj_verejna($p) && nj_mesto_slug($p) === $mestoSlug) { $p['km'] = null; $p['skore'] = ($p['google_rating'] ?? 0) * log(1 + ($p['google_pocet'] ?? 0)); $zoznam[] = $p; }
-        usort($zoznam, fn($a, $b) => [nj_partner_aktivny($b) ? 1 : 0, $b['skore']] <=> [nj_partner_aktivny($a) ? 1 : 0, $a['skore']]);
+        foreach (nj_partneri() as $p) if (nj_verejna($p) && nj_mesto_slug($p) === $mestoSlug) $zoznam[] = $p;
+        usort($zoznam, 'nj_zorad');
         foreach ($zoznam as $p) nj_stat_zapis($p['id'], 'zobrazenie_v_zozname');
     }
 }
@@ -119,15 +110,15 @@ if ($view === 'uzemie') {
     if (!$id) { http_response_code(404); $view = '404'; }
     else {
         if ($casti[0] === 'kraj') { $uzKraj = $id; $uzNazov = nj_uzemie()['kraje'][$id]['nazov']; } else { $uzOkres = $id; $uzNazov = 'okres ' . nj_uzemie()['okresy'][$id]['nazov']; }
-        foreach (nj_partneri() as $p) if (nj_verejna($p) && ($o = nj_obec_partnera($p)) && ($uzKraj ? $o['kraj'] === $uzKraj : $o['okres'] === $uzOkres)) { $p['km'] = null; $p['skore'] = ($p['google_rating'] ?? 0) * log(1 + ($p['google_pocet'] ?? 0)); $zoznam[] = $p; }
-        usort($zoznam, fn($a, $b) => [nj_partner_poradie($b), $b['skore']] <=> [nj_partner_poradie($a), $a['skore']]);
+        foreach (nj_partneri() as $p) if (nj_verejna($p) && ($o = nj_obec_partnera($p)) && ($uzKraj ? $o['kraj'] === $uzKraj : $o['okres'] === $uzOkres)) $zoznam[] = $p;
+        usort($zoznam, 'nj_zorad');
         foreach ($zoznam as $p) nj_stat_zapis($p['id'], 'zobrazenie_v_zozname');
     }
 }
 if ($view === 'profil') nj_stat_zapis($partner['id'], 'zobrazenie_profilu');
 if ($view === 'clanok') nj_stat_zapis($partner['id'], 'clanok_zobrazenie', $clanok['id']);
 $titul = ['zoznam' => 'Jogovne v tvojom okolí: jogové štúdiá na Slovensku a v Česku', 'pridat' => 'Prihlásiť jogovňu zadarmo', 'mesto' => 'Joga ' . $mestoNazov . ': jogovne a lekcie jogy', 'uzemie' => 'Joga ' . $uzNazov . ': jogovne a lekcie jogy', 'prevziat' => 'Prevziať profil ' . ($partner['nazov'] ?? ''), 'nahlasit' => 'Nahlásiť chybu · ' . ($partner['nazov'] ?? ''), 'profil' => ($partner['nazov'] ?? '') . ($partner ? ' – joga ' . $partner['mesto'] : ''), 'clanok' => $clanok['nadpis'] ?? '', '404' => 'Nenašli sme'][$view];
-$popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a hodnotenia z Google. Kurzy pre začiatočníkov, Mysore, skupinové lekcie na Slovensku a v Česku.', 'pridat' => 'Prihláste svoju jogovňu na najdijogu.sk — bezplatný profil, hodnotenie z Google, články a štatistiky.', 'mesto' => 'Kde cvičiť jogu v meste ' . $mestoNazov . ': ' . count($zoznam) . ' ' . (count($zoznam) === 1 ? 'jogovňa' : (count($zoznam) < 5 ? 'jogovne' : 'jogovní')) . ' so štýlmi, hodnotením z Google, cenami a kontaktom.', 'uzemie' => 'Kde cvičiť jogu, ' . $uzNazov . ': ' . nj_jogovni(count($zoznam)) . ' na mape podľa okresov, miest a obcí, so štýlmi, hodnotením z Google a kontaktom.', 'profil' => $partner ? mb_substr($partner['popis'] ?: ($partner['nazov'] . ', ' . $partner['mesto']), 0, 155) : '', 'clanok' => $clanok['meta'] ?? '', '404' => ''][$view] ?? '';
+$popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a mesta. Kurzy pre začiatočníkov, Mysore, skupinové lekcie na Slovensku a v Česku.', 'pridat' => 'Prihláste svoju jogovňu na najdijogu.sk — bezplatný profil, fotky, rozvrh, ceny a štatistiky.', 'mesto' => 'Kde cvičiť jogu v meste ' . $mestoNazov . ': ' . count($zoznam) . ' ' . (count($zoznam) === 1 ? 'jogovňa' : (count($zoznam) < 5 ? 'jogovne' : 'jogovní')) . ' so štýlmi, cenami a kontaktom.', 'uzemie' => 'Kde cvičiť jogu, ' . $uzNazov . ': ' . nj_jogovni(count($zoznam)) . ' na mape podľa okresov, miest a obcí, so štýlmi, cenami a kontaktom.', 'profil' => $partner ? mb_substr($partner['popis'] ?: ($partner['nazov'] . ', ' . $partner['mesto']), 0, 155) : '', 'clanok' => $clanok['meta'] ?? '', '404' => ''][$view] ?? '';
 /* ---- SEO: canonical, robots, Open Graph, JSON-LD ---- */
 $filtrovane = (bool)array_intersect(array_keys($_GET), ['lat', 'lng', 'mesto', 'km', 'styl', 'min', 'r']);
 $kanon = ['zoznam' => '/jogovne/', 'pridat' => '/jogovne/pridat', 'mesto' => '/joga/' . $mestoSlug, 'uzemie' => '/jogovne/' . ($uzKraj ? 'kraj' : 'okres') . '/' . ($casti[1] ?? ''), 'profil' => '/jogovne/' . ($partner['slug'] ?? ''), 'clanok' => '/jogovne/' . ($partner['slug'] ?? '') . '/clanky/' . ($clanok['slug'] ?? ''), '404' => null][$view] ?? null;
@@ -144,13 +135,13 @@ if ($view === 'uzemie') {
     $ld[] = $omrv(array_merge([['najdijogu.sk', '/'], ['Jogovne', '/jogovne/'], [$k['nazov'], '/jogovne/kraj/' . $k['slug']]], $uzOkres ? [[$uzNazov, $kanon]] : []));
 }
 if ($view === 'profil') {
-    /* hodnotenie z Google sa do schema.org NEdáva: Google zakazuje značkovať hodnotenia prevzaté z iného webu (review snippet guidelines) */
+    /* hodnotenia z Google nepreberáme vôbec (podmienky Places), teda ani do schema.org */
     $ld[] = array_filter(['@type' => 'ExerciseGym', '@id' => NJ_WEB . $kanon . '#jogovna', 'name' => $partner['nazov'], 'url' => NJ_WEB . $kanon, 'description' => mb_substr($partner['popis'] ?? '', 0, 500) ?: null, 'telephone' => $partner['telefon'] ?: null,
         'image' => $partner['fotky'] ? array_map(fn($f) => NJ_WEB . '/obrazky/jogovne/' . rawurlencode($f), $partner['fotky']) : null,
         'address' => ['@type' => 'PostalAddress', 'streetAddress' => $partner['adresa'] ?: null, 'addressLocality' => $partner['mesto'], 'addressCountry' => $partner['krajina'] ?? 'SK'],
         'geo' => $partner['lat'] ? ['@type' => 'GeoCoordinates', 'latitude' => $partner['lat'], 'longitude' => $partner['lng']] : null,
         'sameAs' => array_values(array_filter([$partner['web'] ?? '', $partner['instagram'] ?? '', $partner['facebook'] ?? ''])) ?: null,
-        'hasMap' => $partner['google_place_id'] ? 'https://www.google.com/maps/place/?q=place_id:' . $partner['google_place_id'] : null,
+        'hasMap' => nj_google_url($partner) ?: null,
         'keywords' => $partner['styly'] ? implode(', ', $partner['styly']) : null,
         'makesOffer' => $partner['sluzby'] ? array_map(fn($x) => ['@type' => 'Offer', 'name' => $x['nazov'], 'description' => ($x['popis'] ?? '') ?: null, 'priceSpecification' => ['@type' => 'PriceSpecification', 'description' => $x['cena'] ?? '']], $partner['sluzby']) : null]);
     $ld[] = $omrv([['najdijogu.sk', '/'], ['Jogovne', '/jogovne/']] + ($partner['mesto'] && isset($mesta[nj_mesto_slug($partner)]) ? [2 => ['Joga ' . $partner['mesto'], '/joga/' . nj_mesto_slug($partner)]] : []) + [3 => [$partner['nazov'], $kanon]]);
@@ -163,7 +154,7 @@ if ($view === 'clanok') {
 ?><!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h($titul) ?> · najdijogu.sk</title><meta name="description" content="<?= h($popisMeta) ?>">
-<link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css?v=3">
+<link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css?v=4">
 <meta name="robots" content="<?= $robots ?>"><?php if ($kanon): ?><link rel="canonical" href="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?>
 <meta property="og:type" content="<?= $view === 'clanok' ? 'article' : 'website' ?>"><meta property="og:site_name" content="najdijogu.sk"><meta property="og:locale" content="sk_SK"><meta property="og:title" content="<?= h($titul) ?>"><meta property="og:description" content="<?= h($popisMeta) ?>"><?php if ($kanon): ?><meta property="og:url" content="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?><meta property="og:image" content="<?= h($ogObr) ?>"><meta name="twitter:card" content="summary_large_image">
 <?php if ($ld): ?><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => $ld], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script><?php endif; ?>
@@ -179,59 +170,57 @@ if ($view === 'clanok') {
 <?php if ($view === 'mesto'): ?>
 <p class="omrvinky"><a href="/jogovne/">‹ Všetky jogovne</a></p>
 <h1>Joga <?= h($mestoNazov) ?>: jogovne a lekcie</h1>
-<p class="perex">Kde cvičiť jogu v meste <?= h($mestoNazov) ?>: <?= count($zoznam) ?> <?= count($zoznam) === 1 ? 'jogovňa' : (count($zoznam) < 5 ? 'jogovne' : 'jogovní') ?> so štýlmi, hodnotením z Google, cenami a kontaktom. Doma môžeš medzitým cvičiť s <a href="/cvicenia/">našimi zostavami</a> v tempe vlastného dychu.</p>
+<p class="perex">Kde cvičiť jogu v meste <?= h($mestoNazov) ?>: <?= count($zoznam) ?> <?= count($zoznam) === 1 ? 'jogovňa' : (count($zoznam) < 5 ? 'jogovne' : 'jogovní') ?> so štýlmi, cenami a kontaktom. Doma môžeš medzitým cvičiť s <a href="/cvicenia/">našimi zostavami</a> v tempe vlastného dychu.</p>
 <?php if ($mestoObec) echo nj_mapa_blok($pocty, null, null, $mestoObec); ?>
 <?php elseif ($view === 'zoznam'): ?>
 <h1>Jogovne v tvojom okolí</h1>
 <p class="perex">Doma je skvelý začiatok. Keď chceš učiteľa, ktorý ti opraví Chaturangu, alebo ľudí, ktorých joga baví ako teba — tu nájdeš, kam ísť.</p>
 <form class="filtre" method="get" id="f-filtre">
-  <input type="hidden" name="lat" id="lat" value="<?= h((string)$lat) ?>"><input type="hidden" name="lng" id="lng" value="<?= h((string)$lng) ?>">
-  <button type="button" class="btn primar" id="btn-poloha"><?= $lat ? '📍 moja poloha' : '📍 Použiť moju polohu' ?></button>
-  <input name="mesto" value="<?= h($mestoQ) ?>" placeholder="alebo mesto…" class="pole">
-  <select name="km" class="pole"><?php foreach ([5, 10, 25, 50, 100, 200] as $k): ?><option value="<?= $k ?>" <?= $k === $okruh ? 'selected' : '' ?>>do <?= $k ?> km</option><?php endforeach; ?></select>
-  <select name="styl" class="pole"><option value="">všetky štýly</option><?php foreach ($stylyVsetky as $s): ?><option <?= $s === $styl ? 'selected' : '' ?>><?= h($s) ?></option><?php endforeach; ?></select>
-  <select name="min" class="pole"><option value="0">akékoľvek hodnotenie</option><option value="4" <?= $minR == 4 ? 'selected' : '' ?>>4,0 ★ a viac</option><option value="4.5" <?= $minR == 4.5 ? 'selected' : '' ?>>4,5 ★ a viac</option></select>
-  <select name="r" class="pole"><option value="vzdialenost" <?= $radenie === 'vzdialenost' ? 'selected' : '' ?>>najbližšie</option><option value="hodnotenie" <?= $radenie === 'hodnotenie' ? 'selected' : '' ?>>najlepšie hodnotené</option></select>
+  <button type="button" class="btn primar" id="btn-poloha">📍 Použiť moju polohu</button>
+  <input name="mesto" value="<?= h($mestoQ) ?>" placeholder="alebo mesto…" class="pole" aria-label="Mesto">
+  <select id="km" class="pole" aria-label="Okruh" hidden><?php foreach ([5, 10, 25, 50, 100, 200] as $k): ?><option value="<?= $k ?>" <?= $k === 25 ? 'selected' : '' ?>>do <?= $k ?> km</option><?php endforeach; ?></select>
+  <select name="styl" class="pole" aria-label="Štýl jogy"><option value="">všetky štýly</option><?php foreach ($stylyVsetky as $s): ?><option <?= $s === $styl ? 'selected' : '' ?>><?= h($s) ?></option><?php endforeach; ?></select>
   <button class="btn">Hľadať</button>
 </form>
 <?php if (!$filtrovane) echo nj_mapa_blok($pocty); ?>
 <?php endif; ?>
 <?php if (!$zoznam): ?><div class="karta prazdne"><p><?= $view === 'uzemie' ? 'Zatiaľ tu nemáme žiadnu jogovňu. Poznáš nejakú alebo ju vedieš? <a href="/jogovne/pridat">Prihlás ju</a>, je to zadarmo.' : (nj_partneri() ? 'V tomto okruhu sme nenašli žiadnu jogovňu. Skús väčší okruh alebo iné mesto.' : 'Prvé jogovne práve pridávame. Máš jogovňu? <a href="/jogovne/pridat">Prihlás ju</a> — je to zadarmo.') ?></p></div><?php endif; ?>
+<p class="drobne" id="poloha-stav" role="status" hidden></p>
 <div class="zoznam">
 <?php foreach ($zoznam as $p): ?>
-<a class="jog <?= nj_partner_aktivny($p) ? 'partner' : '' ?>" href="/jogovne/<?= h($p['slug']) ?>">
+<a class="jog <?= nj_partner_aktivny($p) ? 'partner' : '' ?>" data-por="<?= nj_partner_poradie($p) ?>"<?= $p['lat'] ? ' data-lat="' . (float)$p['lat'] . '" data-lng="' . (float)$p['lng'] . '"' : '' ?> href="/jogovne/<?= h($p['slug']) ?>">
   <div class="foto"><?php if ($p['fotky']): ?><img src="/obrazky/jogovne/<?= h($p['fotky'][0]) ?>" alt="" loading="lazy"><?php else: ?><svg viewBox="0 0 112 112"><path d="M56 6c-24 0-40 17-40 39 0 28 40 60 40 60s40-32 40-60c0-22-16-39-40-39z" fill="#dfe8e2"/></svg><?php endif; ?></div>
   <div class="info"><h3><?= h($p['nazov']) ?><?= nj_partner_aktivny($p) ? ' <span class="odznak">partner</span>' : '' ?><?= $p['stav'] === 'nevlastnena' ? ' <span class="odznak neovereny" title="Profil sme pripravili z verejných zdrojov, jogovňa ho zatiaľ nespravuje">neoverený profil</span>' : '' ?></h3>
-  <p class="meta"><?= h($p['mesto']) ?><?= $p['km'] !== null ? ' · ' . number_format($p['km'], 1, ',', '') . ' km' : '' ?><?= $p['google_rating'] ? ' · <b class="hviezdy">' . number_format((float)$p['google_rating'], 1, ',', '') . ' ★</b> <span class="tlm">(' . (int)$p['google_pocet'] . ')</span>' : '' ?></p>
+  <p class="meta"><?= h($p['mesto']) ?><span class="km"></span></p>
   <p class="styly"><?= h(implode(' · ', array_slice($p['styly'], 0, 4))) ?></p>
-  <?php if ($p['akcie']): ?><p class="akcia">🎁 <?= h($p['akcie'][0]['nazov']) ?></p><?php endif; ?></div>
+  <?php if ($ak = nj_akcie_platne($p)): ?><p class="akcia">🎁 <?= h($ak[0]['nazov']) ?></p><?php endif; ?></div>
 </a>
 <?php endforeach; ?>
 </div>
 <?php if ($mesta): ?><section class="mesta"><h2>Joga podľa mesta</h2><p><?= implode(' · ', array_map(fn($m, $x) => '<a href="/joga/' . h($m) . '">Joga ' . h($x['nazov']) . '</a> <span class="tlm">(' . $x['pocet'] . ')</span>', array_keys($mesta), $mesta)) ?></p></section><?php endif; ?>
-<p class="drobne">Hodnotenia poskytuje Google. Partneri sú zvýraznení. <a href="/jogovne/pridat">Chýba tu tvoja jogovňa?</a></p>
+<p class="drobne">Partneri sú zvýraznení. <a href="/jogovne/pridat">Chýba tu tvoja jogovňa?</a></p>
 
-<?php elseif ($view === 'profil'): $g = null; if ($partner['google_place_id']) { require_once __DIR__ . '/../studio/lib/google.php'; $g = nj_places_detail($partner['google_place_id']); } $cl = array_filter(nj_clanky($partner['id']), fn($c) => $c['stav'] === 'publikovany'); ?>
+<?php elseif ($view === 'profil'): $akcie = nj_akcie_platne($partner); $cl = array_filter(nj_clanky($partner['id']), fn($c) => $c['stav'] === 'publikovany'); ?>
 <p><a href="/jogovne/">‹ Jogovne</a><?php if ($partner['mesto'] && isset($mesta[nj_mesto_slug($partner)])): ?> · <a href="/joga/<?= h(nj_mesto_slug($partner)) ?>">Joga <?= h($partner['mesto']) ?></a><?php endif; ?></p>
 <article class="profil" data-p="<?= h($partner['id']) ?>">
 <header><h1><?= h($partner['nazov']) ?><?= nj_partner_aktivny($partner) ? ' <span class="odznak">partner najdijogu</span>' : '' ?></h1>
-<p class="meta"><?= h($partner['adresa'] ?: $partner['mesto']) ?><?= $partner['google_rating'] ? ' · <b class="hviezdy">' . number_format((float)$partner['google_rating'], 1, ',', '') . ' ★</b> ' . (int)$partner['google_pocet'] . ' recenzií na Google' : '' ?></p>
+<p class="meta"><?= h($partner['adresa'] ?: $partner['mesto']) ?></p>
 <p class="styly"><?= h(implode(' · ', $partner['styly'])) ?></p></header>
-<?php if ($partner['stav'] === 'nevlastnena'): ?><div class="karta prevziat-pas"><p><b>Neoverený profil.</b> Pripravili sme ho z verejných zdrojov (web jogovne, Google Mapy). Údaje si overte priamo v jogovni.</p><p><a class="btn primar" href="/jogovne/<?= h($partner['slug']) ?>/prevziat">Toto je moja jogovňa — prevziať profil zadarmo</a> <a class="btn" href="/jogovne/<?= h($partner['slug']) ?>/nahlasit">Nahlásiť chybu alebo odstrániť</a></p></div><?php endif; ?>
+<?php if ($partner['stav'] === 'nevlastnena'): ?><div class="karta prevziat-pas"><p><b>Neoverený profil.</b> Pripravili sme ho z verejných zdrojov (najmä z webu jogovne). Údaje si overte priamo v jogovni.</p><p><a class="btn primar" href="/jogovne/<?= h($partner['slug']) ?>/prevziat">Toto je moja jogovňa — prevziať profil zadarmo</a> <a class="btn" href="/jogovne/<?= h($partner['slug']) ?>/nahlasit">Nahlásiť chybu alebo odstrániť</a></p></div><?php endif; ?>
 <?php if ($partner['fotky']): ?><div class="galeria"><?php foreach ($partner['fotky'] as $f): ?><img src="/obrazky/jogovne/<?= h($f) ?>" alt="<?= h($partner['nazov']) ?>" loading="lazy"><?php endforeach; ?></div><?php endif; ?>
 <div class="dvojstlpec">
 <div>
 <?php if ($partner['popis']): ?><section><h2>O jogovni</h2><?= nl2br(h($partner['popis'])) ?></section><?php endif; ?>
-<?php if ($partner['akcie']): ?><section><h2>Akcie</h2><?php foreach ($partner['akcie'] as $a): ?><div class="akcia-box"><b><?= h($a['nazov']) ?></b><?= $a['od'] || $a['do'] ? ' <span class="tlm">' . ($a['od'] ? nj_datum($a['od']) : '') . ($a['do'] ? ' – ' . nj_datum($a['do']) : '') . '</span>' : '' ?><?= $a['popis'] ? '<br>' . h($a['popis']) : '' ?></div><?php endforeach; ?></section><?php endif; ?>
+<?php if ($akcie): ?><section><h2>Akcie</h2><?php foreach ($akcie as $a): ?><div class="akcia-box"><b><?= h($a['nazov']) ?></b><?= $a['od'] || $a['do'] ? ' <span class="tlm">' . ($a['od'] ? nj_datum($a['od']) : '') . ($a['do'] ? ' – ' . nj_datum($a['do']) : '') . '</span>' : '' ?><?= $a['popis'] ? '<br>' . h($a['popis']) : '' ?></div><?php endforeach; ?></section><?php endif; ?>
 <?php if ($partner['sluzby']): ?><section><h2>Služby a ceny</h2><table class="cennik"><?php foreach ($partner['sluzby'] as $s): ?><tr><td><b><?= h($s['nazov']) ?></b><?= $s['popis'] ? '<br><span class="tlm">' . h($s['popis']) . '</span>' : '' ?></td><td><?= h($s['dlzka']) ?></td><td class="cena"><?= h($s['cena']) ?></td></tr><?php endforeach; ?></table></section><?php endif; ?>
-<?php if ($g && $g['recenzie']): ?><section><h2>Čo hovoria ľudia (Google)</h2><div class="recenzie"><?php foreach ($g['recenzie'] as $r): ?><blockquote class="recenzia"><b><?= str_repeat('★', (int)$r['hviezdy']) ?></b> <?= h(mb_substr($r['text'], 0, 300)) ?><?= mb_strlen($r['text']) > 300 ? '…' : '' ?><footer><a href="<?= h($r['autor_url']) ?>" rel="nofollow noopener" target="_blank"><?= h($r['autor']) ?></a> · <?= h($r['kedy']) ?></footer></blockquote><?php endforeach; ?></div><p class="drobne">Recenzie a hodnotenie poskytuje Google · <a href="<?= h($g['maps']) ?>" target="_blank" rel="noopener">všetky recenzie v Google Mapách ↗</a></p></section><?php endif; ?>
 <?php if ($cl): ?><section><h2>Články z jogovne</h2><ul class="clanky-zoznam"><?php foreach ($cl as $c): ?><li><a href="/jogovne/<?= h($partner['slug']) ?>/clanky/<?= h($c['slug']) ?>"><?= h($c['nadpis']) ?></a> <span class="tlm"><?= nj_datum($c['publikovane']) ?></span><br><span class="tlm"><?= h($c['perex']) ?></span></li><?php endforeach; ?></ul></section><?php endif; ?>
 </div>
 <aside class="kontakt karta">
 <?php if ($partner['rezervacie_url']): ?><a class="btn primar" href="<?= h($partner['rezervacie_url']) ?>" target="_blank" rel="noopener" data-u="klik_rezervacia">Rezervovať lekciu ↗</a><?php endif; ?>
 <?php if ($partner['telefon']): ?><a class="btn" href="tel:<?= h(preg_replace('/\s+/', '', $partner['telefon'])) ?>" data-u="klik_telefon">📞 <?= h($partner['telefon']) ?></a><?php endif; ?>
 <?php if ($partner['web']): ?><a class="btn" href="<?= h($partner['web']) ?>" target="_blank" rel="noopener" data-u="klik_web">🌐 web jogovne ↗</a><?php endif; ?>
-<?php if ($partner['adresa']): ?><a class="btn" href="https://www.google.com/maps/search/?api=1&query=<?= urlencode($partner['adresa'] . ', ' . $partner['mesto']) ?><?= $partner['google_place_id'] ? '&query_place_id=' . h($partner['google_place_id']) : '' ?>" target="_blank" rel="noopener" data-u="klik_mapa">🗺 mapa ↗</a><?php endif; ?>
+<?php if ($partner['adresa']): ?><a class="btn" href="https://www.google.com/maps/search/?api=1&query=<?= urlencode($partner['adresa'] . ', ' . $partner['mesto']) ?>" target="_blank" rel="noopener" data-u="klik_mapa">🗺 mapa ↗</a><?php endif; ?>
+<?php if ($gu = nj_google_url($partner)): ?><a class="btn" href="<?= h($gu) ?>" target="_blank" rel="noopener" data-u="klik_mapa">Recenzie v Google Mapách ↗</a><?php endif; ?>
 <?php if ($partner['hodiny']): ?><p><b>Hodiny</b><br><?= h($partner['hodiny']) ?></p><?php endif; ?>
 <?php if (!empty($partner['instagram']) || !empty($partner['facebook'])): ?><p><?= !empty($partner['instagram']) ? '<a href="' . h($partner['instagram']) . '" target="_blank" rel="noopener">Instagram</a> ' : '' ?><?= !empty($partner['facebook']) ? '<a href="' . h($partner['facebook']) . '" target="_blank" rel="noopener">Facebook</a>' : '' ?></p><?php endif; ?>
 <p class="drobne">Začni doma s <a href="/#dych">dychovým tréningom</a> a pozdravmi slnku — a potom príď sem.</p>
@@ -245,7 +234,7 @@ if ($view === 'clanok') {
 <h1><?= h($clanok['nadpis']) ?></h1><p class="meta"><?= nj_datum($clanok['publikovane']) ?> · <a href="/jogovne/<?= h($partner['slug']) ?>" data-u="clanok_klik_jogovna"><?= h($partner['nazov']) ?></a>, <?= h($partner['mesto']) ?></p>
 <p class="perex"><?= h($clanok['perex']) ?></p>
 <div class="telo"><?= $clanok['html'] ?></div>
-<footer class="karta" id="koniec-clanku"><b><?= h($partner['nazov']) ?></b> — <?= h($partner['mesto']) ?><?= $partner['google_rating'] ? ' · ' . number_format((float)$partner['google_rating'], 1, ',', '') . ' ★ Google' : '' ?><br><a class="btn primar" href="/jogovne/<?= h($partner['slug']) ?>" data-u="clanok_klik_jogovna">Pozrieť jogovňu a rozvrh</a></footer>
+<footer class="karta" id="koniec-clanku"><b><?= h($partner['nazov']) ?></b> — <?= h($partner['mesto']) ?><br><a class="btn primar" href="/jogovne/<?= h($partner['slug']) ?>" data-u="clanok_klik_jogovna">Pozrieť jogovňu a rozvrh</a></footer>
 </article>
 
 <?php elseif ($view === 'prevziat'): ?>
@@ -288,7 +277,7 @@ if ($view === 'clanok') {
 
 <?php elseif ($view === 'pridat'): ?>
 <h1>Prihláste svoju jogovňu</h1>
-<?php if ($odoslane): ?><div class="karta"><h2>Hotovo — pozrite si e-mail</h2><p>Poslali sme vám odkaz na dokončenie registrácie (prihlásenie cez Google). Potom si v Studiu doplníte fotky, služby a ceny. Profil zverejníme po krátkej kontrole.</p></div>
+<?php if ($odoslane): ?><div class="karta"><h2>Hotovo — pozrite si e-mail</h2><p>Poslali sme vám odkaz na dokončenie registrácie. Kliknutím naň sa rovno prihlásite do Studia, kde si doplníte fotky, služby a ceny. Profil zverejníme po krátkej kontrole.</p></div>
 <?php else: ?>
 <div class="dvojstlpec">
 <form method="post" class="formular karta"><?php if ($chyby): ?><div class="sprava chyba"><?= h(implode(' ', $chyby)) ?></div><?php endif; ?>
@@ -303,12 +292,12 @@ if ($view === 'clanok') {
 <label class="prepinac"><input type="checkbox" name="suhlas" value="1" required> <span>Súhlasím so zverejnením profilu jogovne na najdijogu.sk, so spracovaním kontaktných údajov na účely registrácie (<a href="/pravne/ochrana-udajov.html" target="_blank">ochrana údajov</a>) a s <a href="/pravne/podmienky.html" target="_blank">podmienkami používania</a>.</span></label>
 <button class="btn primar">Prihlásiť jogovňu (zadarmo)</button>
 </form>
-<aside class="karta"><h2>Čo získate</h2><ul><li><b>Zadarmo:</b> profil jogovne v zozname podľa okolia, hodnotenie z Google, odkaz na web a rezervácie.</li><li><b>Partner (19 €/mes. alebo 190 €/rok):</b> zvýraznenie v zozname, služby a cenník, akcie, 4 AI články mesačne pod vašou hlavičkou (zadáte, upravíte a zverejníte sami), štatistiky zobrazení a klikov, recenzie z Google.</li><li><b>Partner Pro (39 €/mes. alebo 390 €/rok):</b> + top pozícia v meste, 8 AI článkov mesačne, prednostná podpora.</li></ul><p class="drobne">Bez viazanosti — po skončení obdobia profil ostáva ako bezplatný listing. Ceny bez DPH.</p></aside>
+<aside class="karta"><h2>Čo získate</h2><ul><li><b>Zadarmo:</b> profil jogovne v zozname podľa okolia, fotky, rozvrh, služby a ceny, akcie, odkaz na web, rezervácie a recenzie v Google Mapách, štatistiky zobrazení a klikov.</li><li><b>Partner (19 €/mes. alebo 190 €/rok):</b> zvýraznenie a prednostné poradie v zozname, 4 AI články mesačne pod vašou hlavičkou (zadáte, upravíte a zverejníte sami).</li><li><b>Partner Pro (39 €/mes. alebo 390 €/rok):</b> + top pozícia v meste, 8 AI článkov mesačne, prednostná podpora.</li></ul><p class="drobne">Bez viazanosti — po skončení obdobia profil ostáva ako bezplatný listing. Ceny bez DPH.</p></aside>
 </div>
 <?php endif; ?>
 
 <?php else: ?><h1>Nenašli sme</h1><p>Táto jogovňa alebo článok tu nie je. <a href="/jogovne/">Zoznam jogovní</a></p><?php endif; ?>
 </main>
 <footer class="pata">© <?= date('Y') ?> najdijogu.sk · Slovensko · Česko · <a href="/jogovne/pridat">Pre jogovne</a> · <a href="/pravne/ochrana-udajov.html">Ochrana údajov</a> · <a href="/pravne/podmienky.html">Podmienky</a> · <a href="mailto:info@najdijogu.sk">info@najdijogu.sk</a></footer>
-<script src="/jogovne/jogovne.js"></script>
+<script src="/jogovne/jogovne.js?v=4"></script>
 </body></html>

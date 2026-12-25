@@ -2,10 +2,11 @@ r"""Predrenderuje slovenský hlas pre najdijogu.sk cez Google Cloud Text-to-Spee
 
 Beží na RUDY 2:  python nastroje\hlas-generuj.py [--hlas sk-SK-Chirp3-HD-Aoede] [--vystup hlas]
 Kľúč: service account ~/bm-secrets/gcp_openexec_reader.json (projekt bm-elektro-analytics, API zapnuté 19.9.2026).
-Výstup: <vystup>/<hlas>/<kluc>.mp3 + <vystup>/manifest.json  { "hlas": ..., "klipy": { "<text>": "<subor>" } }
+Výstup: <vystup>/<hlas>/<kluc>.mp3 + <vystup>/manifest.json  { "hlas": ..., "klipy": { "<text>": "<subor>" }, "dlzky": { "<text>": sekundy } }
+(dĺžky meria ffprobe; appka podľa nich vyberá, koľko z pokynu sa zmestí do kroku)
 Znova sa generuje len to, čo chýba (idempotentné). Cena: Chirp3-HD 30 USD / 1 mil. znakov → celá sada < 0,20 USD.
 """
-import argparse, hashlib, json, re, sys, time, base64, urllib.request, urllib.parse
+import argparse, hashlib, json, re, subprocess, sys, time, base64, urllib.request, urllib.parse
 from pathlib import Path
 
 def token():
@@ -78,6 +79,8 @@ def main():
         print(f"  {text!r} -> {f.name}")
     if not a.len_ukazka:
         man["hlas"] = a.hlas
+        man["dlzky"] = {t: round(float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(Path(a.vystup) / f)])), 2)
+                        for t, f in man["klipy"].items()}
         man_p.write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"HOTOVO: {nove} nových klipov, {znaky} znakov, spolu {len(man['klipy'])} klipov, hlas {a.hlas}")
 

@@ -25,7 +25,7 @@ Zdravotné upozornenie: cvičenie nenahrádza lekársku starostlivosť; texty ne
 
 ## Jogovne
 
-- [Adresár jogovní](https://najdijogu.sk/jogovne/): jogové štúdiá podľa polohy, štýlu a hodnotenia; profily so službami, cenami a článkami
+- [Adresár jogovní](https://najdijogu.sk/jogovne/): jogové štúdiá podľa polohy, štýlu a kraja; profily so službami, cenami a článkami
 - [Prihlásiť jogovňu](https://najdijogu.sk/jogovne/pridat): bezplatný profil pre jogové štúdiá
 
 ## Ásany

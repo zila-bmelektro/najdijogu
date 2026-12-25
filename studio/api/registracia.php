@@ -9,5 +9,5 @@ if (!$p) { http_response_code(410); exit('Jogovňa sa nenašla. Napíšte nám n
 if ($p['stav'] === 'nova') { $p['stav'] = 'registrovana'; $p['email_overeny'] = date('c'); $p = nj_partner_uloz($p); }
 nj_prihlas($p['email']);
 nj_audit('registracia_dokoncena', ['partner' => $p['id'], 'detail' => 'odkaz z e-mailu']);
-$_SESSION['sprava'] = ['t' => 'Registrácia je dokončená. Doplňte adresu, popis a fotky — profil zverejníme po krátkej kontrole.', 'typ' => 'ok'];
+$_SESSION['sprava'] = ['t' => $p['stav'] === 'schvalena' ? 'Profil je váš a je verejný. Doplňte popis, fotky a rozvrh, zmeny sa zobrazia hneď po uložení.' : 'Registrácia je dokončená. Doplňte adresu, popis a fotky. Profil zverejníme po krátkej kontrole.', 'typ' => 'ok'];
 header('Location: ' . NJ_STUDIO . '/?p=profil'); exit;
