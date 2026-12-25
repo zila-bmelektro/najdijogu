@@ -165,7 +165,7 @@ if ($view === 'clanok') {
 ?><!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h($titul) ?> · najdijogu.sk</title><meta name="description" content="<?= h($popisMeta) ?>">
-<link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css?v=5">
+<link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css?v=6">
 <meta name="robots" content="<?= $robots ?>"><?php if ($kanon): ?><link rel="canonical" href="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?>
 <meta property="og:type" content="<?= $view === 'clanok' ? 'article' : 'website' ?>"><meta property="og:site_name" content="najdijogu.sk"><meta property="og:locale" content="sk_SK"><meta property="og:title" content="<?= h($titul) ?>"><meta property="og:description" content="<?= h($popisMeta) ?>"><?php if ($kanon): ?><meta property="og:url" content="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?><meta property="og:image" content="<?= h($ogObr) ?>"><meta name="twitter:card" content="summary_large_image">
 <?php if ($ld): ?><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => $ld], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script><?php endif; ?>
@@ -251,7 +251,7 @@ if ($view === 'clanok') {
 <?php elseif ($view === 'prevziat'): ?>
 <p><a href="/jogovne/<?= h($partner['slug']) ?>">‹ <?= h($partner['nazov']) ?></a></p>
 <h1>Prevziať profil <?= h($partner['nazov']) ?></h1>
-<?php if ($prevzatieOk): ?><div class="karta"><h2>Ďakujeme, žiadosť máme</h2><p>Overíme, že jogovňu zastupujete (zvyčajne do 1 pracovného dňa), a pošleme vám e-mailom odkaz na prihlásenie do Studia. Tam si doplníte fotky, rozvrh, ceny a ponuku pre nováčikov.</p></div>
+<?php if ($prevzatieOk): ?><div class="karta" data-udalost="jogovna_prevzatie"><h2>Ďakujeme, žiadosť máme</h2><p>Overíme, že jogovňu zastupujete (zvyčajne do 1 pracovného dňa), a pošleme vám e-mailom odkaz na prihlásenie do Studia. Tam si doplníte fotky, rozvrh, ceny a ponuku pre nováčikov.</p></div>
 <?php elseif ($partner['stav'] !== 'nevlastnena'): ?><div class="karta"><p>Tento profil už jogovňa spravuje. Ak je to omyl, napíšte nám na <a href="mailto:info@najdijogu.sk">info@najdijogu.sk</a>.</p></div>
 <?php else: ?>
 <div class="dvojstlpec">
@@ -328,7 +328,7 @@ if ($view === 'clanok') {
 
 <?php elseif ($view === 'pridat'): ?>
 <h1>Prihláste svoju jogovňu</h1>
-<?php if ($odoslane): ?><div class="karta"><h2>Hotovo — pozrite si e-mail</h2><p>Poslali sme vám odkaz na dokončenie registrácie. Kliknutím naň sa rovno prihlásite do Studia, kde si doplníte fotky, služby a ceny. Profil zverejníme po krátkej kontrole.</p></div>
+<?php if ($odoslane): ?><div class="karta" data-udalost="jogovna_registracia"><h2>Hotovo — pozrite si e-mail</h2><p>Poslali sme vám odkaz na dokončenie registrácie. Kliknutím naň sa rovno prihlásite do Studia, kde si doplníte fotky, služby a ceny. Profil zverejníme po krátkej kontrole.</p></div>
 <?php else: ?>
 <div class="dvojstlpec">
 <form method="post" class="formular karta"><?php if ($chyby): ?><div class="sprava chyba"><?= h(implode(' ', $chyby)) ?></div><?php endif; ?>
@@ -350,5 +350,6 @@ if ($view === 'clanok') {
 <?php else: ?><h1>Nenašli sme</h1><p>Táto jogovňa alebo článok tu nie je. <a href="/jogovne/">Zoznam jogovní</a></p><?php endif; ?>
 </main>
 <footer class="pata">© <?= date('Y') ?> najdijogu.sk · Slovensko · Česko · <a href="/pre-jogovne">Pre jogovne</a> · <a href="/pravne/ochrana-udajov.html">Ochrana údajov</a> · <a href="/pravne/podmienky.html">Podmienky</a> · <a href="mailto:info@najdijogu.sk">info@najdijogu.sk</a></footer>
-<script src="/jogovne/jogovne.js?v=4"></script>
+<script src="/jogovne/jogovne.js?v=5"></script>
+<script src="https://kollego.sk/ekosystem/ekosystem.js" defer></script>
 </body></html>

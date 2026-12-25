@@ -419,10 +419,12 @@
       const kratky = prog[0] && SEKVENCIE[prog[0].sekv].kratky, kam = kratky || zRychleho ? "uvod" : "nastavenie";
       const spat = () => { ukaz(kam); if (kratky) { const el = $("#kratke"); if (el) el.scrollIntoView(); } };
       stop();
+      if (dokoncene && window.gtag) window.gtag("event", "cvicenie_koniec", { zostava: (blokyAkt || ["vlastne"]).join("+") });
       if (dokoncene) { povedz(N.jazyk === "sk" || kratky || (prog[prog.length - 1] || {}).poza === "savasana" ? "Hotovo." : "Hotovo. Samasthiti.", true); spatTimer = setTimeout(spat, 3500); }
       else spat();
     };
     const start = (r, bloky) => {
+      if (window.gtag) window.gtag("event", "cvicenie_start", { zostava: (bloky || ["vlastne"]).join("+"), rezim: r }); /* GA4 zo spoločnej lišty */
       clearTimeout(spatTimer); blokyAkt = bloky; zRychleho = $("#rychly").classList.contains("aktivna");
       rezim = r; prog = zostavProgram(bloky); i = 0; bezi = true; pauza = false;
       btnPauza.textContent = "Pauza";
@@ -474,7 +476,7 @@
     const el = $("#kratke-dlazdice"); if (!el) return;
     el.innerHTML = KRATKE.map(b => {
       const S = SEKVENCIE[b], min = Math.max(1, Math.round(zostavProgram([b]).reduce((a, k) => a + k.trvanie, 0) / 60));
-      return `<button class="dlazdica" data-kratke="${b}" aria-label="Spustiť: ${S.nazovSk}, ${min} minút">
+      return `<button class="dlazdica" data-kratke="${b}">
         <span class="dl-hore"><b>${S.nazovSk}</b><span class="dl-min">${min} min</span></span>
         <span class="dl-text">${S.text}</span>
         <span class="dl-dole"><span>${S.popis} · dych ${fmtT(tempoB(b))}</span><span class="dl-start">▶ Štart</span></span></button>`;
