@@ -3,7 +3,9 @@
    A) Google Places: nájde kandidátov po mestách (dočasne v cache, max 30 dní) → admin overí na webe jogovne, opraví a pridá.
    B) CSV: údaje overené z webov jogovní (napr. od AI agenta). Súradnice geokódujeme cez OpenStreetMap, nie z Google. */
 require_once __DIR__ . '/../lib/google.php';
-const NJ_IMPORT_MESTA = 'Bratislava, Košice, Prešov, Žilina, Nitra, Banská Bystrica, Trnava, Trenčín, Martin, Poprad, Prievidza, Zvolen, Považská Bystrica, Michalovce, Nové Zámky, Spišská Nová Ves, Komárno, Levice, Humenné, Bardejov, Liptovský Mikuláš, Ružomberok, Lučenec, Piešťany, Topoľčany, Trebišov, Čadca, Dubnica nad Váhom, Rimavská Sobota, Partizánske, Šaľa, Vranov nad Topľou, Pezinok, Hlohovec, Senec, Brezno, Senica, Nové Mesto nad Váhom, Malacky, Snina, Dunajská Streda, Rožňava, Kežmarok, Púchov, Bánovce nad Bebravou, Handlová, Stará Ľubovňa, Skalica, Galanta, Sereď, Kysucké Nové Mesto, Levoča, Detva, Stupava, Šamorín, Žiar nad Hronom, Banská Štiavnica, Myjava, Veľký Krtíš, Revúca, Svidník, Stropkov, Medzilaborce, Sabinov, Gelnica, Námestovo, Tvrdošín, Dolný Kubín, Bytča, Turčianske Teplice, Krupina, Žarnovica, Zlaté Moravce, Šurany, Štúrovo, Sobrance, Kráľovský Chlmec, Poltár, Tornaľa, Vráble, Modra, Svit';
+if (is_file(__DIR__ . '/../lib/uzemie.php')) require_once __DIR__ . '/../lib/uzemie.php'; // nj_obec() z mapy jogovní (PR 8)
+/* poradie podľa Bohuša (25.12.2026): Banská Bystrica, okresné mestá podľa vzdialenosti od BB, potom menšie mestá podľa vzdialenosti */
+const NJ_IMPORT_MESTA = 'Banská Bystrica, Zvolen, Turčianske Teplice, Žiar nad Hronom, Detva, Banská Štiavnica, Brezno, Prievidza, Ružomberok, Martin, Žarnovica, Krupina, Liptovský Mikuláš, Dolný Kubín, Partizánske, Poltár, Lučenec, Veľký Krtíš, Žilina, Bánovce nad Bebravou, Zlaté Moravce, Kysucké Nové Mesto, Považská Bystrica, Bytča, Levice, Revúca, Ilava, Tvrdošín, Topoľčany, Púchov, Rimavská Sobota, Námestovo, Čadca, Trenčín, Poprad, Nitra, Nové Mesto nad Váhom, Piešťany, Rožňava, Kežmarok, Hlohovec, Spišská Nová Ves, Levoča, Nové Zámky, Šaľa, Myjava, Galanta, Trnava, Stará Ľubovňa, Senica, Komárno, Gelnica, Dunajská Streda, Senec, Skalica, Pezinok, Sabinov, Košice, Prešov, Malacky, Bratislava, Bardejov, Vranov nad Topľou, Svidník, Trebišov, Stropkov, Humenné, Michalovce, Medzilaborce, Snina, Sobrance, Kremnica, Handlová, Hriňová, Bojnice, Nováky, Vrútky, Nová Baňa, Liptovský Hrádok, Rajec, Tisovec, Hnúšťa, Fiľakovo, Dubnica nad Váhom, Nová Dubnica, Trstená, Vráble, Turzovka, Svit, Dobšiná, Vysoké Tatry, Tornaľa, Šurany, Spišská Belá, Štúrovo, Sereď, Hurbanovo, Sládkovičovo, Krompachy, Moldava nad Bodvou, Lipany, Modra, Holíč, Gbely, Šamorín, Stupava, Giraltovce, Strážske, Kráľovský Chlmec, Veľké Kapušany';
 $fK = nj_data_dir() . '/cache/import-kandidati.json';
 $kand = is_file($fK) && filemtime($fK) > time() - 30 * 86400 ? (json_decode((string)file_get_contents($fK), true) ?: []) : [];
 $uloz = function (array $k) use ($fK) { file_put_contents($fK, json_encode($k, JSON_UNESCAPED_UNICODE)); chmod($fK, 0600); };
@@ -23,6 +25,12 @@ $pridaj = function (array $d) use ($existuje): ?array {
     $p['stav'] = 'nevlastnena'; $p['google_place_id'] = $d['place_id'] ?? ''; $p['zdroj'] = ['kedy' => date('c'), 'odkial' => $d['zdroj'] ?? 'import'];
     $g = nj_geokod(trim(($p['adresa'] ? $p['adresa'] . ', ' : '') . $p['mesto']));
     if ($g) { $p['lat'] = $g['lat']; $p['lng'] = $g['lng']; }
+    /* úradný názov obce (pre mapu podľa kraja a okresu); keď geokódovanie zlyhá, stred obce */
+    if (function_exists('nj_obec')) {
+        $o = nj_obec($p['mesto'], $p['lat'], $p['lng']);
+        if ($o) { $p['mesto'] = $o['nazov']; if (!$p['lat'] && !empty($o['lat'])) { $p['lat'] = $o['lat']; $p['lng'] = $o['lng']; } }
+        else { $p['poznamka_admin'] = 'Obec „' . $p['mesto'] . '“ sa nenašla v zozname obcí alebo je nejednoznačná – skontrolovať mesto a polohu.'; $GLOBALS['nj_import_upozornenia'][] = $p['nazov']; }
+    }
     return nj_partner_uloz($p);
 };
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -47,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $p = $pridaj(['nazov' => mb_substr(trim((string)($e['nazov'] ?? '')), 0, 80), 'mesto' => mb_substr(trim((string)($e['mesto'] ?? '')), 0, 60), 'adresa' => mb_substr(trim((string)($e['adresa'] ?? '')), 0, 160), 'web' => mb_substr(trim((string)($e['web'] ?? '')), 0, 200), 'telefon' => mb_substr(trim((string)($e['telefon'] ?? '')), 0, 40), 'place_id' => $id, 'zdroj' => 'google+web', 'styly' => (array)($e['styly'] ?? [])]);
             unset($kand[$id]); if ($p) $n++;
         }
-        $uloz($kand); nj_audit('import_pridanie', ['detail' => "$n profilov z Google"]); nj_sprava("Pridaných $n nevlastnených profilov."); nj_presmeruj('admin_import');
+        $uloz($kand); nj_audit('import_pridanie', ['detail' => "$n profilov z Google"]); nj_sprava("Pridaných $n nevlastnených profilov." . (!empty($GLOBALS['nj_import_upozornenia']) ? ' Skontrolujte obec pri: ' . implode(', ', $GLOBALS['nj_import_upozornenia']) . '.' : '')); nj_presmeruj('admin_import');
     }
     if (isset($_POST['zahod_vybrane'])) { foreach ((array)($_POST['vyber'] ?? []) as $id) unset($kand[$id]); $uloz($kand); nj_presmeruj('admin_import'); }
     if (isset($_POST['csv'])) {
@@ -58,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $p = $pridaj(['nazov' => mb_substr($c[0] ?? '', 0, 80), 'mesto' => mb_substr($c[1] ?? '', 0, 60), 'adresa' => mb_substr($c[2] ?? '', 0, 160), 'web' => mb_substr($c[3] ?? '', 0, 200), 'telefon' => mb_substr($c[4] ?? '', 0, 40), 'styly' => array_map('trim', explode('|', $c[5] ?? '')), 'place_id' => preg_replace('/[^A-Za-z0-9_-]/', '', $c[6] ?? ''), 'popis' => mb_substr($c[7] ?? '', 0, 600), 'zdroj' => 'web jogovne (CSV)']);
             $p ? $n++ : $preskocene++;
         }
-        nj_audit('import_csv', ['detail' => "$n pridaných, $preskocene preskočených"]); nj_sprava("CSV: pridaných $n, preskočených $preskocene (duplicita alebo chýba názov či mesto). Naraz najviac 60 riadkov."); nj_presmeruj('admin_import');
+        nj_audit('import_csv', ['detail' => "$n pridaných, $preskocene preskočených"]); nj_sprava("CSV: pridaných $n, preskočených $preskocene (duplicita alebo chýba názov či mesto). Naraz najviac 60 riadkov." . (!empty($GLOBALS['nj_import_upozornenia']) ? ' Skontrolujte obec pri: ' . implode(', ', $GLOBALS['nj_import_upozornenia']) . '.' : '')); nj_presmeruj('admin_import');
     }
 }
 $mestaPredvolene = $_SESSION['import_mesta'] ?? NJ_IMPORT_MESTA; unset($_SESSION['import_mesta']);
