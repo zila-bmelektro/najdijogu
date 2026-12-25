@@ -14,10 +14,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: ' . NJ_STUDIO . '/?p=clanok&id=' . $c['id'] . '&generuj=1'); exit;
     }
     if (isset($_POST['navrhni'])) {
-        $_SESSION['navrhy_nametov'] = nj_ai_namety($partner); nj_audit('clanok_navrhy', ['partner' => $partner['id']]); nj_presmeruj('clanky');
+        if (nj_ai_navrhy_mesiac($partner) >= NJ_AI_NAVRHY) { nj_sprava('Tento mesiac ste si dali navrhnúť témy ' . NJ_AI_NAVRHY . '-krát, viac sa nedá. Ďalšie návrhy budú od 1. dňa nového mesiaca, vlastný námet môžete napísať aj teraz.', 'chyba'); nj_presmeruj('clanky'); }
+        $nove = nj_ai_namety($partner);
+        if (!$nove) { nj_sprava('Témy sa nepodarilo navrhnúť (AI nedostupná). Skúste to o chvíľu.', 'chyba'); nj_presmeruj('clanky'); }
+        $_SESSION['navrhy_nametov'] = $nove;
+        nj_uprav('partneri', function ($all) use ($partner) { $all[$partner['id']]['navrhy_mesiac'] = [date('Y-m') => nj_ai_navrhy_mesiac($all[$partner['id']]) + 1]; return $all; });
+        nj_audit('clanok_navrhy', ['partner' => $partner['id']]); nj_presmeruj('clanky');
     }
 }
-$navrhy = $_SESSION['navrhy_nametov'] ?? [];
+$navrhy = $_SESSION['navrhy_nametov'] ?? []; $navrhy_ostava = max(0, NJ_AI_NAVRHY - nj_ai_navrhy_mesiac($partner));
 $stavy = ['namet' => 'námet', 'koncept' => 'koncept — na úpravu a schválenie', 'schvalene' => 'schválené vami · čaká na publikovanie', 'publikovany' => 'publikovaný', 'zamietnuty' => 'zamietnutý'];
 ?>
 <h1>Články</h1>
@@ -27,7 +32,8 @@ $stavy = ['namet' => 'námet', 'koncept' => 'koncept — na úpravu a schváleni
 <label>Nový námet (o čom má článok byť) <input name="namet" maxlength="600" placeholder="Ako začať s jogou po štyridsiatke" <?= $mesiac >= $limit ? 'disabled' : '' ?> list="navrhy"></label>
 <datalist id="navrhy"><?php foreach ($navrhy as $n): ?><option value="<?= h($n) ?>"><?php endforeach; ?></datalist>
 <label>Poznámka pre autora (nepovinné) <input name="poznamka" maxlength="600" placeholder="spomeň náš ranný Mysore kurz od októbra"></label>
-<div class="akcie"><button class="btn primar" name="novy_namet" value="1" <?= $mesiac >= $limit ? 'disabled' : '' ?>>Napísať koncept</button> <button class="btn" name="navrhni" value="1">Navrhni mi témy</button></div>
+<div class="akcie"><button class="btn primar" name="novy_namet" value="1" <?= $mesiac >= $limit ? 'disabled' : '' ?>>Napísať koncept</button> <button class="btn" name="navrhni" value="1" <?= $navrhy_ostava ? '' : 'disabled' ?>>Navrhni mi témy</button></div>
+<p class="drobne">Návrhy tém tento mesiac: <?= nj_ostava($navrhy_ostava) ?> z <?= NJ_AI_NAVRHY ?>.</p>
 <?php if ($navrhy): ?><p class="drobne">Návrhy: <?php foreach ($navrhy as $n): ?><a href="#" class="navrh" data-t="<?= h($n) ?>"><?= h($n) ?></a> · <?php endforeach; ?></p><?php endif; ?>
 </form></div>
 <table class="tab"><thead><tr><th>Článok</th><th>Stav</th><th>Zobrazenia</th><th>Zmenené</th></tr></thead><tbody>

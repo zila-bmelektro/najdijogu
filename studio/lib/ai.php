@@ -4,6 +4,12 @@
 require_once __DIR__ . '/jadro.php';
 require_once __DIR__ . '/html.php';
 
+/* Stropy na AI (Bohuš 25.12.2026). Počíta sa len to, čo AI naozaj dodala, výpadok jogovni nič neuberie. */
+const NJ_AI_PREPISANIA = 5;   // koľkokrát sa dá jeden článok napísať znova (prvý koncept sa nepočíta)
+const NJ_AI_NAVRHY = 10;      // koľkokrát za kalendárny mesiac si jogovňa dá navrhnúť témy
+function nj_ostava(int $n): string { return ($n >= 2 && $n <= 4 ? 'ostávajú ' : 'ostáva ') . $n; }
+function nj_ai_navrhy_mesiac(array $partner): int { return (int)($partner['navrhy_mesiac'][date('Y-m')] ?? 0); }
+
 function nj_ai_koncept(array $partner, array $clanok): ?array {
     $key = nj_tajomstvo('anthropic_api'); if (!$key) return null;
     $fakty = "Jogovňa: {$partner['nazov']}, {$partner['mesto']}. Štýly: " . implode(', ', $partner['styly'] ?: ['joga']) . ". Popis: " . mb_substr($partner['popis'], 0, 800)
