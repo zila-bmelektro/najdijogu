@@ -31,14 +31,14 @@
 
   let cvHotove = false;   /* dlaždice krátkych cvičení sa prekreslia pri návrate na úvod (tempo mohlo zmeniť) */
   /* ---------- obrazovky ---------- */
-  const ukaz = id => {
+  const ukaz = (id, adresa = id) => {
     $$(".obrazovka").forEach(o => o.classList.toggle("aktivna", o.id === id));
     window.scrollTo(0, 0);
     if (id !== "cvicenie") cv.stop();
     if (id !== "dych") dych.stop();
     if (id === "nastavenie") obnovNastavenie();
     if (id === "uvod" && cvHotove) vykresliKratke();
-    location.hash = id === "uvod" ? "" : id;
+    location.hash = id === "uvod" ? "" : adresa;
   };
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-obr]"); if (!b) return;
@@ -284,7 +284,7 @@
     const svg = $("#cv-svg"), post = new Postava(svg, "#f3efe4");
     const elCount = $("#cv-count"), elNazov = $("#cv-nazov"), elSk = $("#cv-nazov-sk"), elDych = $("#cv-dych"), elDris = $("#cv-dris"),
           elKolo = $("#cv-kolo"), elDalej = $("#cv-dalej"), elOstava = $("#cv-ostava"), pruh = $("#cv-progres-pruh"), dPruh = $("#cv-dych-pruh-vnutro"), btnPauza = $("#cv-pauza");
-    let prog = [], i = 0, rezim = "tv", bezi = false, pauza = false, timer = null, holdTimer = null, predpovedTimer = null, spatTimer = null, blokyAkt;
+    let prog = [], i = 0, rezim = "tv", bezi = false, pauza = false, timer = null, holdTimer = null, predpovedTimer = null, spatTimer = null, blokyAkt, zRychleho = false;
     /* po zmene tempa počas cvičenia prepočítať trvanie krokov (čas a „ostáva“ na obrazovke) */
     const prepocitaj = () => { const novy = zostavProgram(blokyAkt); prog.forEach((x, j) => { if (novy[j]) x.trvanie = novy[j].trvanie; }); };
 
@@ -416,14 +416,14 @@
     const poHlase = (fn, limit) => { if (!hovori() || limit <= 0) return fn(); timer = setTimeout(() => poHlase(fn, limit - 150), 150); };
     const dalej = () => { if (rezim === "tv" || prog[i].holdDychov) { i++; spusti(); } };
     const koniec = dokoncene => {
-      const kratky = prog[0] && SEKVENCIE[prog[0].sekv].kratky, kam = kratky ? "uvod" : "nastavenie";
+      const kratky = prog[0] && SEKVENCIE[prog[0].sekv].kratky, kam = kratky || zRychleho ? "uvod" : "nastavenie";
       const spat = () => { ukaz(kam); if (kratky) { const el = $("#kratke"); if (el) el.scrollIntoView(); } };
       stop();
       if (dokoncene) { povedz(N.jazyk === "sk" || kratky || (prog[prog.length - 1] || {}).poza === "savasana" ? "Hotovo." : "Hotovo. Samasthiti.", true); spatTimer = setTimeout(spat, 3500); }
       else spat();
     };
     const start = (r, bloky) => {
-      clearTimeout(spatTimer); blokyAkt = bloky;
+      clearTimeout(spatTimer); blokyAkt = bloky; zRychleho = $("#rychly").classList.contains("aktivna");
       rezim = r; prog = zostavProgram(bloky); i = 0; bezi = true; pauza = false;
       btnPauza.textContent = "Pauza";
       $(".cv-klav").textContent = (r === "tv" ? "medzerník = pauza · šípky = cvik · R = znova · Esc = koniec" : "Ďalej = ďalší cvik · R = zopakovať · šípky · Esc = koniec") + " · + / − = tempo dychu · H = jazyk hlasu · T = jazyk textov · C = číslo";
@@ -481,6 +481,14 @@
     }).join("");
   }
   vykresliKratke();
+  /* odkaz zo stránky zostavy (/#start=CHRBAT): zostava je vybraná, zvuk prehliadač pustí až po ťuknutí, preto jedno tlačidlo Štart */
+  const minuty = b => Math.max(1, Math.round(zostavProgram([b]).reduce((a, k) => a + k.trvanie, 0) / 60));
+  $("#hero-min").textContent = minuty("KANCELARIA");
+  function ukazRychly(b) {
+    const S = SEKVENCIE[b];
+    $("#ry-min").textContent = `asi ${minuty(b)} min · ${S.popis}`; $("#ry-nazov").textContent = S.nazovSk;
+    $("#ry-text").textContent = S.text || ""; $("#ry-start").dataset.kratke = b; ukaz("rychly", "start=" + b); $("#ry-start").focus();
+  }
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-kratke]"); if (!t) return;
     e.preventDefault(); cv.start("tv", [t.dataset.kratke]);
@@ -496,6 +504,12 @@
   cvHotove = true;
   /* ---------- štart podľa #hash ---------- */
   const h = location.hash.replace("#", "");
-  if (["dych", "nastavenie", "oprogramoch"].includes(h)) ukaz(h);
+  const podlaHashu = h => {
+    const b = h.startsWith("start=") ? h.slice(6) : "";
+    if (Object.hasOwn(SEKVENCIE, b)) ukazRychly(b);
+    else if (["dych", "nastavenie", "oprogramoch"].includes(h)) ukaz(h);
+  };
+  podlaHashu(h);
+  window.addEventListener("hashchange", () => { const n = location.hash.replace("#", ""); if (n.startsWith("start=") && !$("#rychly").classList.contains("aktivna")) podlaHashu(n); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

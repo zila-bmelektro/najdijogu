@@ -58,9 +58,10 @@
       <h1>Joga s dychom, ktorý <em>ti</em> sedí.</h1>
       <p class="perex">Nastav si tempo dýchania. Obrysová postava ti predcvičí každý cvik v tvojom tempe, hlas povie jeho názov a metronóm ti naznačí nádych a výdych. Na tablete si cviky predcvičíš, na televízore cvičíš bez zásahu.</p>
       <div class="akcie">
-        <button class="btn primar" data-obr="dych">Začni dýchaním</button>
-        <button class="btn" data-obr="nastavenie">Rovno cvičiť</button>
+        <button class="btn primar" id="hero-start" data-kratke="KANCELARIA">▶ Cvičiť hneď</button>
+        <a class="btn" href="#kratke">Vybrať cvičenie</a>
       </div>
+      <p class="hero-pod"><b>Cvičiť hneď</b> spustí krátku jogu na stoličke, asi <span id="hero-min">5</span> minút, bez podložky. Chceš len dýchať? <a href="#dych" data-obr="dych">Dychový tréner</a>.</p>
       <p class="drobne">Zadarmo · bez registrácie · funguje offline · SK/CZ</p>
     </div>
     <div class="hero-postava">
@@ -118,7 +119,7 @@
     <p>Prehľad jogovní a lekcií na Slovensku a v Česku: podľa toho, kde si, so službami, cenami a akciami. Nájdeš, kam ísť za jogou vo svojom okolí.</p>
     <div class="akcie">
       <a class="btn primar" href="/jogovne/">Nájsť jogovňu v okolí</a>
-      <a class="btn" href="/jogovne/pridat">Mám jogovňu — prihlásiť ju</a>
+      <a class="btn" href="/pre-jogovne">Mám jogovňu</a>
     </div>
   </section>
 
@@ -130,6 +131,19 @@
   <path d="M56 61v24"/>
   <path d="M56 61l11 8-11 7"/>
 </g></svg><br>© 2026 najdijogu.sk · Slovensko · Česko · <a href="/cvicenia/">Zostavy</a> · <a href="/asany/">Slovník ásan</a> · <a href="#" data-obr="oprogramoch">O projekte</a> · <a href="/pravne/ochrana-udajov.html">Ochrana údajov</a> · <a href="/pravne/podmienky.html">Podmienky</a></footer>
+</section>
+
+<!-- ŠTART JEDNEJ ZOSTAVY (odkaz /#start=CHRBAT zo stránok zostáv) -->
+<section id="rychly" class="obrazovka">
+  <header class="hlavicka mala"><button class="spat" data-obr="uvod">‹ Úvod</button></header>
+  <div class="rychly-telo">
+    <p class="nadpis-mini" id="ry-min"></p>
+    <h2 id="ry-nazov"></h2>
+    <p id="ry-text"></p>
+    <button class="btn primar rychly-start" id="ry-start" data-kratke="">▶ Štart</button>
+    <p class="drobne">Zapni si zvuk. Cvičenie beží samo: postava ukazuje pohyb, hlas povie pokyn. Cvič len v pohodlnom rozsahu, nikdy do bolesti.</p>
+    <p><a href="#nastavenie" data-obr="nastavenie">Nastaviť tempo, hlas a zostavy</a></p>
+  </div>
 </section>
 
 <!-- DYCHOVÝ TRÉNER -->
