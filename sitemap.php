@@ -8,6 +8,7 @@ $pridaj = function (string $cesta, ?string $lastmod, float $prio) use (&$u) { $u
 $pridaj('/', null, 1.0);
 foreach (json_decode((string)@file_get_contents(__DIR__ . '/seo-stranky.json'), true) ?: [] as $s) $pridaj($s['url'], $s['lastmod'] ?? null, (float)($s['priorita'] ?? 0.6));
 $pridaj('/jogovne/', null, 0.8);
+$pridaj('/pre-jogovne', null, 0.6);
 $pridaj('/jogovne/pridat', null, 0.4);
 $mesta = []; $uzemia = [];
 foreach (nj_partneri() as $p) {

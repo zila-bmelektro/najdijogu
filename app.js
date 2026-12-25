@@ -481,6 +481,14 @@
     }).join("");
   }
   vykresliKratke();
+  /* odkaz zo stránky zostavy (/#start=CHRBAT): zostava je vybraná, zvuk prehliadač pustí až po ťuknutí, preto jedno tlačidlo Štart */
+  const minuty = b => Math.max(1, Math.round(zostavProgram([b]).reduce((a, k) => a + k.trvanie, 0) / 60));
+  $("#hero-min").textContent = minuty("KANCELARIA");
+  function ukazRychly(b) {
+    const S = SEKVENCIE[b];
+    $("#ry-min").textContent = `asi ${minuty(b)} min · ${S.popis}`; $("#ry-nazov").textContent = S.nazovSk;
+    $("#ry-text").textContent = S.text || ""; $("#ry-start").dataset.kratke = b; ukaz("rychly"); $("#ry-start").focus();
+  }
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-kratke]"); if (!t) return;
     e.preventDefault(); cv.start("tv", [t.dataset.kratke]);
@@ -496,6 +504,12 @@
   cvHotove = true;
   /* ---------- štart podľa #hash ---------- */
   const h = location.hash.replace("#", "");
-  if (["dych", "nastavenie", "oprogramoch"].includes(h)) ukaz(h);
+  const podlaHashu = h => {
+    const b = h.startsWith("start=") ? h.slice(6) : "";
+    if (Object.hasOwn(SEKVENCIE, b)) ukazRychly(b);
+    else if (["dych", "nastavenie", "oprogramoch"].includes(h)) ukaz(h);
+  };
+  podlaHashu(h);
+  window.addEventListener("hashchange", () => { const n = location.hash.replace("#", ""); if (n.startsWith("start=")) podlaHashu(n); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

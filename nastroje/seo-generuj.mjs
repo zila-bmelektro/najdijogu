@@ -159,7 +159,7 @@ function stranka({ url, titul, popis, ld, telo, typ = "article" }) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0f1a17">
 <link rel="icon" href="/ikona.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/cvicenia/cvicenia.css?v=1">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/cvicenia/cvicenia.css?v=2">
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": ld }).replace(/</g, "\\u003c")}</script>
 </head>
 <body class="seo-web">
@@ -221,7 +221,7 @@ function zostavaStranka(b) {
 <h1>${h(Z.h1)}</h1>
 <p class="perex">${h(uvodZostavy(b))}</p>
 <ul class="fakty"><li><b>Trvanie:</b> asi ${min} minút${S.kola ? ` (${PREDV.kola} kolá)` : ""}</li><li><b>Tempo dychu:</b> ${tempoTxt} (meníš ho v appke)</li><li><b>Poloha:</b> ${h(S.popis)}</li><li><b>Pomôcky:</b> ${b === "KANCELARIA" ? "pevná stolička bez koliesok" : "podložka na jogu, prípadne deka"}</li></ul>
-<p class="akcie"><a class="btn primar" href="/${S.kratky ? "#kratke" : "#nastavenie"}">▶ Cvičiť s hlasom a postavou</a></p>
+<p class="akcie"><a class="btn primar" href="/#start=${b}">▶ Cvičiť s hlasom a postavou</a></p>
 </div></header>
 ${Z.pre ? `<p class="pre">${h(Z.pre)}</p>` : ""}
 ${BEZP}
@@ -344,6 +344,7 @@ ${zost}
 ## Jogovne
 
 - [Adresár jogovní](${WEB}/jogovne/): jogové štúdiá podľa polohy, štýlu a kraja; profily so službami, cenami a článkami
+- [Pre majiteľov jogovní](${WEB}/pre-jogovne): čo prináša profil v adresári, ceny a postup prevzatia
 - [Prihlásiť jogovňu](${WEB}/jogovne/pridat): bezplatný profil pre jogové štúdiá
 
 ## Ásany

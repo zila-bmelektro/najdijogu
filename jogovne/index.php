@@ -7,6 +7,7 @@ require __DIR__ . '/../studio/lib/uzemie.php'; require __DIR__ . '/../studio/lib
 $cesta = trim((string)($_GET['c'] ?? ''), '/'); $casti = $cesta === '' ? [] : explode('/', $cesta);
 $view = 'zoznam'; $partner = null; $clanok = null;
 if (($casti[0] ?? '') === 'pridat') $view = 'pridat';
+elseif (($casti[0] ?? '') === 'pre-jogovne') $view = 'pre';
 elseif (($casti[0] ?? '') === 'udalost') $view = 'udalost';
 elseif (($casti[0] ?? '') === 'mesto' && !empty($casti[1])) $view = 'mesto';
 elseif (in_array($casti[0] ?? '', ['kraj', 'okres'], true)) $view = 'uzemie';
@@ -117,16 +118,26 @@ if ($view === 'uzemie') {
 }
 if ($view === 'profil') nj_stat_zapis($partner['id'], 'zobrazenie_profilu');
 if ($view === 'clanok') nj_stat_zapis($partner['id'], 'clanok_zobrazenie', $clanok['id']);
-$titul = ['zoznam' => 'Jogovne v tvojom okolí: jogové štúdiá na Slovensku a v Česku', 'pridat' => 'Prihlásiť jogovňu zadarmo', 'mesto' => 'Joga ' . $mestoNazov . ': jogovne a lekcie jogy', 'uzemie' => 'Joga ' . $uzNazov . ': jogovne a lekcie jogy', 'prevziat' => 'Prevziať profil ' . ($partner['nazov'] ?? ''), 'nahlasit' => 'Nahlásiť chybu · ' . ($partner['nazov'] ?? ''), 'profil' => ($partner['nazov'] ?? '') . ($partner ? ' – joga ' . $partner['mesto'] : ''), 'clanok' => $clanok['nadpis'] ?? '', '404' => 'Nenašli sme'][$view];
-$popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a mesta. Kurzy pre začiatočníkov, Mysore, skupinové lekcie na Slovensku a v Česku.', 'pridat' => 'Prihláste svoju jogovňu na najdijogu.sk — bezplatný profil, fotky, rozvrh, ceny a štatistiky.', 'mesto' => 'Kde cvičiť jogu v meste ' . $mestoNazov . ': ' . count($zoznam) . ' ' . (count($zoznam) === 1 ? 'jogovňa' : (count($zoznam) < 5 ? 'jogovne' : 'jogovní')) . ' so štýlmi, cenami a kontaktom.', 'uzemie' => 'Kde cvičiť jogu, ' . $uzNazov . ': ' . nj_jogovni(count($zoznam)) . ' na mape podľa okresov, miest a obcí, so štýlmi, cenami a kontaktom.', 'profil' => $partner ? mb_substr($partner['popis'] ?: ($partner['nazov'] . ', ' . $partner['mesto']), 0, 155) : '', 'clanok' => $clanok['meta'] ?? '', '404' => ''][$view] ?? '';
+$titul = ['zoznam' => 'Jogovne v tvojom okolí: jogové štúdiá na Slovensku a v Česku', 'pridat' => 'Prihlásiť jogovňu zadarmo', 'pre' => 'Pre majiteľov jogovní: profil, ktorý vám privedie ľudí z okolia', 'mesto' => 'Joga ' . $mestoNazov . ': jogovne a lekcie jogy', 'uzemie' => 'Joga ' . $uzNazov . ': jogovne a lekcie jogy', 'prevziat' => 'Prevziať profil ' . ($partner['nazov'] ?? ''), 'nahlasit' => 'Nahlásiť chybu · ' . ($partner['nazov'] ?? ''), 'profil' => ($partner['nazov'] ?? '') . ($partner ? ' – joga ' . $partner['mesto'] : ''), 'clanok' => $clanok['nadpis'] ?? '', '404' => 'Nenašli sme'][$view];
+$popisMeta = ['zoznam' => 'Nájdi jogovňu podľa polohy, štýlu a mesta. Kurzy pre začiatočníkov, Mysore, skupinové lekcie na Slovensku a v Česku.', 'pridat' => 'Prihláste svoju jogovňu na najdijogu.sk — bezplatný profil, fotky, rozvrh, ceny a štatistiky.', 'pre' => 'Vediete jogovňu alebo jogové štúdio? Prevezmite si profil zadarmo: fotky, rozvrh, ceny, ponuka pre nováčikov a štatistiky klikov. Bez viazanosti.', 'mesto' => 'Kde cvičiť jogu v meste ' . $mestoNazov . ': ' . count($zoznam) . ' ' . (count($zoznam) === 1 ? 'jogovňa' : (count($zoznam) < 5 ? 'jogovne' : 'jogovní')) . ' so štýlmi, cenami a kontaktom.', 'uzemie' => 'Kde cvičiť jogu, ' . $uzNazov . ': ' . nj_jogovni(count($zoznam)) . ' na mape podľa okresov, miest a obcí, so štýlmi, cenami a kontaktom.', 'profil' => $partner ? mb_substr($partner['popis'] ?: ($partner['nazov'] . ', ' . $partner['mesto']), 0, 155) : '', 'clanok' => $clanok['meta'] ?? '', '404' => ''][$view] ?? '';
 /* ---- SEO: canonical, robots, Open Graph, JSON-LD ---- */
 $filtrovane = (bool)array_intersect(array_keys($_GET), ['lat', 'lng', 'mesto', 'km', 'styl', 'min', 'r']);
-$kanon = ['zoznam' => '/jogovne/', 'pridat' => '/jogovne/pridat', 'mesto' => '/joga/' . $mestoSlug, 'uzemie' => '/jogovne/' . ($uzKraj ? 'kraj' : 'okres') . '/' . ($casti[1] ?? ''), 'profil' => '/jogovne/' . ($partner['slug'] ?? ''), 'clanok' => '/jogovne/' . ($partner['slug'] ?? '') . '/clanky/' . ($clanok['slug'] ?? ''), '404' => null][$view] ?? null;
+$kanon = ['zoznam' => '/jogovne/', 'pridat' => '/jogovne/pridat', 'pre' => '/pre-jogovne', 'mesto' => '/joga/' . $mestoSlug, 'uzemie' => '/jogovne/' . ($uzKraj ? 'kraj' : 'okres') . '/' . ($casti[1] ?? ''), 'profil' => '/jogovne/' . ($partner['slug'] ?? ''), 'clanok' => '/jogovne/' . ($partner['slug'] ?? '') . '/clanky/' . ($clanok['slug'] ?? ''), '404' => null][$view] ?? null;
 $robots = ($view === '404' || ($view === 'uzemie' && !$zoznam) || $filtrovane || in_array($view, ['prevziat', 'nahlasit'], true)) ? 'noindex,follow' : 'index,follow,max-image-preview:large';
 $ogObr = ($partner && $partner['fotky']) ? NJ_WEB . '/obrazky/jogovne/' . rawurlencode($partner['fotky'][0]) : NJ_WEB . '/og/najdijogu.png';
 $omrv = function (array $z) { $z = array_values($z); return ['@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn($i, $x) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $x[0], 'item' => NJ_WEB . $x[1]], array_keys($z), $z)]; };
 $polozka = fn(array $p, int $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => NJ_WEB . '/jogovne/' . $p['slug'], 'name' => $p['nazov']];
 $ld = [];
+/* otázky na stránke pre majiteľov: jeden zdroj pre text aj FAQPage */
+$otazky = [
+    ['Koľko to stojí?', 'Profil je zadarmo a zadarmo ostáva. Partner stojí ' . NJ_BALIKY['partner12']['mesacne'] . ' € mesačne alebo ' . NJ_BALIKY['partner12']['cena'] . ' € ročne, Partner Pro ' . NJ_BALIKY['pro']['mesacne'] . ' € mesačne alebo ' . NJ_BALIKY['pro']['cena'] . ' € ročne. Ceny sú bez DPH.'],
+    ['Musím sa k niečomu zaviazať?', 'Nie. Platený balík nemá viazanosť. Keď ho neobnovíte, profil ostane v adresári ako bezplatný.'],
+    ['Na najdijogu.sk je už profil našej jogovne. Prečo?', 'Niektoré profily pripravujeme vopred z verejných zdrojov, najmä z webu jogovne, a označujeme ich ako neoverené. Prevzatím ich získate do svojej správy. Ak profil nechcete, na jeho stránke je tlačidlo na odstránenie.'],
+    ['Ako overíte, že jogovňu zastupujem?', 'Najrýchlejšie podľa e-mailu z domény vášho webu. Inak vám zavoláme.'],
+    ['Zoberiete nám rezervácie?', 'Nie. Tlačidlo rezervácie vedie do vášho systému, telefón a web priamo k vám. Provízie z lekcií neberieme.'],
+    ['Čo robí AI v článkoch?', 'Zadáte námet, AI pripraví návrh. Vy ho upravíte a zverejníte. Bez vášho kliknutia sa nezverejní nič.'],
+];
+if ($view === 'pre') { $ld[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($o) => ['@type' => 'Question', 'name' => $o[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $o[1]]], $otazky)]; $ld[] = $omrv([['najdijogu.sk', '/'], ['Pre jogovne', '/pre-jogovne']]); }
 if ($view === 'zoznam' && !$filtrovane) $ld[] = ['@type' => 'CollectionPage', 'name' => $titul, 'url' => NJ_WEB . '/jogovne/', 'inLanguage' => 'sk', 'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => array_map($polozka, $zoznam, array_keys($zoznam))]];
 if ($view === 'mesto') { $ld[] = ['@type' => 'CollectionPage', 'name' => $titul, 'url' => NJ_WEB . $kanon, 'inLanguage' => 'sk', 'about' => ['@type' => 'City', 'name' => $mestoNazov], 'mainEntity' => ['@type' => 'ItemList', 'itemListElement' => array_map($polozka, $zoznam, array_keys($zoznam))]]; $ld[] = $omrv([['najdijogu.sk', '/'], ['Jogovne', '/jogovne/'], ['Joga ' . $mestoNazov, $kanon]]); }
 if ($view === 'uzemie') {
@@ -154,12 +165,12 @@ if ($view === 'clanok') {
 ?><!DOCTYPE html>
 <html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= h($titul) ?> · najdijogu.sk</title><meta name="description" content="<?= h($popisMeta) ?>">
-<link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css?v=4">
+<link rel="icon" href="/ikona.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/jogovne/jogovne.css?v=5">
 <meta name="robots" content="<?= $robots ?>"><?php if ($kanon): ?><link rel="canonical" href="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?>
 <meta property="og:type" content="<?= $view === 'clanok' ? 'article' : 'website' ?>"><meta property="og:site_name" content="najdijogu.sk"><meta property="og:locale" content="sk_SK"><meta property="og:title" content="<?= h($titul) ?>"><meta property="og:description" content="<?= h($popisMeta) ?>"><?php if ($kanon): ?><meta property="og:url" content="<?= h(NJ_WEB . $kanon) ?>"><?php endif; ?><meta property="og:image" content="<?= h($ogObr) ?>"><meta name="twitter:card" content="summary_large_image">
 <?php if ($ld): ?><script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => $ld], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script><?php endif; ?>
 </head><body class="jogovne-web">
-<header class="hlavicka"><a class="logo" href="/"><svg class="logo-znak" viewBox="0 0 112 112" aria-hidden="true"><path d="M56 6c-24 0-40 17-40 39 0 28 40 60 40 60s40-32 40-60c0-22-16-39-40-39z" fill="#1f6f5a"/><g fill="none" stroke="#f3efe4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="22" r="6.5" fill="#f3efe4" stroke="none"/><path d="M56 31v30M56 40l-12-13M56 40l12-13M56 61v24M56 61l11 8-11 7"/></g></svg>najdi<b>jogu</b><span class="tld">.sk</span></a><nav class="hlavicka-nav"><a href="/#dych">Cvičiť doma</a><a href="/cvicenia/">Zostavy</a><a href="/jogovne/">Jogovne</a><a href="/jogovne/pridat">Pre jogovne</a></nav></header>
+<header class="hlavicka"><a class="logo" href="/"><svg class="logo-znak" viewBox="0 0 112 112" aria-hidden="true"><path d="M56 6c-24 0-40 17-40 39 0 28 40 60 40 60s40-32 40-60c0-22-16-39-40-39z" fill="#1f6f5a"/><g fill="none" stroke="#f3efe4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="22" r="6.5" fill="#f3efe4" stroke="none"/><path d="M56 31v30M56 40l-12-13M56 40l12-13M56 61v24M56 61l11 8-11 7"/></g></svg>najdi<b>jogu</b><span class="tld">.sk</span></a><nav class="hlavicka-nav"><a href="/#dych">Cvičiť doma</a><a href="/cvicenia/">Zostavy</a><a href="/jogovne/">Jogovne</a><a href="/pre-jogovne">Pre jogovne</a></nav></header>
 <main class="jg">
 <?php if (in_array($view, ['zoznam', 'mesto', 'uzemie'], true)): ?>
 <?php if ($view === 'uzemie'): ?>
@@ -206,7 +217,7 @@ if ($view === 'clanok') {
 <header><h1><?= h($partner['nazov']) ?><?= nj_partner_aktivny($partner) ? ' <span class="odznak">partner najdijogu</span>' : '' ?></h1>
 <p class="meta"><?= h($partner['adresa'] ?: $partner['mesto']) ?></p>
 <p class="styly"><?= h(implode(' · ', $partner['styly'])) ?></p></header>
-<?php if ($partner['stav'] === 'nevlastnena'): ?><div class="karta prevziat-pas"><p><b>Neoverený profil.</b> Pripravili sme ho z verejných zdrojov (najmä z webu jogovne). Údaje si overte priamo v jogovni.</p><p><a class="btn primar" href="/jogovne/<?= h($partner['slug']) ?>/prevziat">Toto je moja jogovňa — prevziať profil zadarmo</a> <a class="btn" href="/jogovne/<?= h($partner['slug']) ?>/nahlasit">Nahlásiť chybu alebo odstrániť</a></p></div><?php endif; ?>
+<?php if ($partner['stav'] === 'nevlastnena'): ?><div class="karta prevziat-pas"><p><b>Neoverený profil.</b> Pripravili sme ho z verejných zdrojov (najmä z webu jogovne). Údaje si overte priamo v jogovni.</p><p><a class="btn primar" href="/jogovne/<?= h($partner['slug']) ?>/prevziat">Toto je moja jogovňa — prevziať profil zadarmo</a> <a class="btn" href="/jogovne/<?= h($partner['slug']) ?>/nahlasit">Nahlásiť chybu alebo odstrániť</a></p><p class="drobne"><a href="/pre-jogovne">Čo vám prevzatie profilu prinesie</a></p></div><?php endif; ?>
 <?php if ($partner['fotky']): ?><div class="galeria"><?php foreach ($partner['fotky'] as $f): ?><img src="/obrazky/jogovne/<?= h($f) ?>" alt="<?= h($partner['nazov']) ?>" loading="lazy"><?php endforeach; ?></div><?php endif; ?>
 <div class="dvojstlpec">
 <div>
@@ -275,6 +286,46 @@ if ($view === 'clanok') {
 </form>
 <?php endif; ?>
 
+<?php elseif ($view === 'pre'): ?>
+<div class="pj">
+<div class="pj-uvod"><div>
+<p class="nadpis-mini">Pre majiteľov jogovní a jogových štúdií</p>
+<h1>Ľudia, čo cvičia doma, raz chcú prísť na lekciu. Ukážte im, kde ste.</h1>
+<p class="perex">Na najdijogu.sk sa cvičí zadarmo s hlasom a postavou. Komu doma niečo chýba, toho posielame do adresára jogovní v okolí. S vlastným profilom rozhodujete vy, čo tam o vás nájde.</p>
+<form class="pj-hladaj" method="get" action="/jogovne/"><input name="mesto" required maxlength="60" placeholder="Mesto vašej jogovne" aria-label="Mesto vašej jogovne"><button class="btn primar">Nájsť môj profil</button></form>
+<p class="drobne">Nenašli ste sa? <a href="/jogovne/pridat">Pridajte jogovňu zadarmo</a>, trvá to pár minút.</p>
+</div>
+<div class="karta pj-ukazka" aria-label="Ukážka profilu"><span class="stitok">ukážka</span>
+<p><b>Vaša jogovňa</b><br><span class="tlm">Vinyasa · Yin · Meditácia</span></p>
+<p><span class="akcia-box" style="display:block"><b>Prvá lekcia zadarmo</b><br>pre nových cvičiacich</span></p>
+<p>Ranná vinyasa, 60 min <b style="float:right">12 €</b></p>
+<p><span class="btn primar">Rezervovať lekciu ↗</span></p></div></div>
+
+<h2>Prečo si profil prevziať</h2>
+<div class="pj-karty">
+<div class="karta"><h3>Správne údaje</h3><p>Rozvrh, ceny aj telefón upravíte kedykoľvek sami. Nikto nepríde na lekciu, ktorá už nie je.</p></div>
+<div class="karta"><h3>Ponuka pre nováčikov</h3><p>Akciu, napríklad prvú lekciu zadarmo, vidí človek priamo pri vašej jogovni. Po skončení sama zmizne.</p></div>
+<div class="karta"><h3>Rezervácie ostávajú vaše</h3><p>Tlačidlo vedie do vášho rezervačného systému. Províziu z lekcií neberieme.</p></div>
+<div class="karta"><h3>Vidíte, čo to prináša</h3><p>V štatistikách uvidíte počet zobrazení a klikov na web, telefón a rezerváciu.</p></div>
+</div>
+
+<h2>Ako na to</h2>
+<ol class="pj-kroky"><li><b>Nájdite svoju jogovňu</b> v adresári, alebo ju <a href="/jogovne/pridat">pridajte</a>.</li><li><b>Pošlite žiadosť.</b> Overíme, že jogovňu zastupujete, zvyčajne do 1 pracovného dňa.</li><li><b>Doplňte fotky, rozvrh a ceny.</b> Prihlásite sa odkazom z e-mailu, heslo netreba.</li></ol>
+
+<h2>Koľko to stojí</h2>
+<div class="pj-karty">
+<div class="karta"><h3>Profil</h3><p class="cena-v">0 €</p><ul><li>fotky, popis, štýly, rozvrh a hodiny</li><li>služby, ceny a akcie</li><li>odkaz na web, telefón a rezerváciu</li><li>štatistiky zobrazení a klikov</li></ul></div>
+<div class="karta"><h3>Partner</h3><p class="cena-v"><?= NJ_BALIKY['partner12']['mesacne'] ?> € <span class="tlm">/ mesiac</span></p><p class="tlm">alebo <?= NJ_BALIKY['partner12']['cena'] ?> € na rok</p><ul><li>všetko z bezplatného profilu</li><li>zvýraznenie a prednostné poradie v zozname</li><li>4 AI články mesačne pod vašou hlavičkou</li></ul></div>
+<div class="karta"><h3>Partner Pro</h3><p class="cena-v"><?= NJ_BALIKY['pro']['mesacne'] ?> € <span class="tlm">/ mesiac</span></p><p class="tlm">alebo <?= NJ_BALIKY['pro']['cena'] ?> € na rok</p><ul><li>všetko z balíka Partner</li><li>top pozícia v meste</li><li>8 AI článkov mesačne</li><li>prednostná podpora</li></ul></div>
+</div>
+<p class="drobne">Ceny bez DPH. Platený balík si zapnete až v Studiu, ak ho budete chcieť. Adresár práve plníme, preto začnite pokojne bezplatným profilom a balík zvážte podľa vlastných štatistík.</p>
+
+<h2>Časté otázky</h2>
+<div class="faq"><?php foreach ($otazky as [$o, $od]): ?><details><summary><?= h($o) ?></summary><p><?= h($od) ?></p></details><?php endforeach; ?></div>
+<p class="akcie" style="margin-top:24px"><a class="btn primar" href="/jogovne/">Nájsť môj profil</a> <a class="btn" href="/jogovne/pridat">Pridať jogovňu</a></p>
+<p class="drobne">Otázky: <a href="mailto:info@najdijogu.sk">info@najdijogu.sk</a></p>
+</div>
+
 <?php elseif ($view === 'pridat'): ?>
 <h1>Prihláste svoju jogovňu</h1>
 <?php if ($odoslane): ?><div class="karta"><h2>Hotovo — pozrite si e-mail</h2><p>Poslali sme vám odkaz na dokončenie registrácie. Kliknutím naň sa rovno prihlásite do Studia, kde si doplníte fotky, služby a ceny. Profil zverejníme po krátkej kontrole.</p></div>
@@ -298,6 +349,6 @@ if ($view === 'clanok') {
 
 <?php else: ?><h1>Nenašli sme</h1><p>Táto jogovňa alebo článok tu nie je. <a href="/jogovne/">Zoznam jogovní</a></p><?php endif; ?>
 </main>
-<footer class="pata">© <?= date('Y') ?> najdijogu.sk · Slovensko · Česko · <a href="/jogovne/pridat">Pre jogovne</a> · <a href="/pravne/ochrana-udajov.html">Ochrana údajov</a> · <a href="/pravne/podmienky.html">Podmienky</a> · <a href="mailto:info@najdijogu.sk">info@najdijogu.sk</a></footer>
+<footer class="pata">© <?= date('Y') ?> najdijogu.sk · Slovensko · Česko · <a href="/pre-jogovne">Pre jogovne</a> · <a href="/pravne/ochrana-udajov.html">Ochrana údajov</a> · <a href="/pravne/podmienky.html">Podmienky</a> · <a href="mailto:info@najdijogu.sk">info@najdijogu.sk</a></footer>
 <script src="/jogovne/jogovne.js?v=4"></script>
 </body></html>

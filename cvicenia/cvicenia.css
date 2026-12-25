@@ -23,5 +23,6 @@
 .pozy{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:18px 0}.pozy figure{margin:0;text-align:center;font-size:.85rem;color:var(--tlmene)}.pozy .fig{width:100%}
 .pohyb li{margin:4px 0}
 .slovnik{width:100%;border-collapse:collapse;background:var(--papier);border-radius:12px;overflow:hidden;font-size:.95rem}.slovnik th,.slovnik td{padding:8px 12px;text-align:left;border-bottom:1px solid #ece6d8;vertical-align:top}.slovnik th{background:#efe9db}
-@media (max-width:700px){.sw-hlava{grid-template-columns:1fr}.sw-hlava .fig.velka{max-width:340px}.krok .fig{width:96px}.slovnik td:nth-child(3),.slovnik th:nth-child(3){display:none}.hlavicka{flex-wrap:wrap;gap:8px}.hlavicka-nav a{margin:0 12px 0 0}}
+@media (max-width:700px){.sw-hlava{grid-template-columns:1fr}.sw-hlava .fig.velka{max-width:340px}.krok .fig{width:96px}.slovnik td:nth-child(3),.slovnik th:nth-child(3){display:none}.omrvinky a{display:inline-block;padding:5px 0}}
+@media (max-width:420px){.sw{padding-left:16px;padding-right:16px}.slovnik td:nth-child(4),.slovnik th:nth-child(4){display:none}}
 a.logo{text-decoration:none;color:inherit}
