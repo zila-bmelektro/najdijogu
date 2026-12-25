@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../lib/ai.php';
 $cl = nj_clanky($partner['id']);
-$aktivny = nj_partner_aktivny($partner); $mesiac = count(array_filter($cl, fn($c) => ($c['vytvorene'] ?? '') >= date('Y-m-01')));
+$aktivny = nj_partner_aktivny($partner); $mesiac = max(count(array_filter($cl, fn($c) => ($c['vytvorene'] ?? '') >= date('Y-m-01'))), (int)($partner['namety_mesiac'][date('Y-m')] ?? 0)); // počítadlo: zmazaný námet sa do mesiaca počíta tiež
 $limit = $aktivny ? ($partner['balik'] === 'pro' ? 8 : 4) : 1;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     nj_over_csrf();
@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($mesiac >= $limit) { nj_sprava('Tento mesiac ste už vyčerpali námety vo svojom balíku (' . $limit . '). Ďalší pridáte od 1. dňa nového mesiaca.', 'chyba'); nj_presmeruj('clanky'); }
         if ($n === '') { nj_sprava('Napíšte námet.', 'chyba'); nj_presmeruj('clanky'); }
         $c = ['id' => 'c' . substr(bin2hex(random_bytes(6)), 0, 10), 'partner' => $partner['id'], 'namet' => $n, 'poznamka' => mb_substr(trim((string)($_POST['poznamka'] ?? '')), 0, 600), 'stav' => 'namet', 'vytvorene' => date('c'), 'nadpis' => '', 'perex' => '', 'html' => '', 'meta' => '', 'slug' => '', 'publikovane' => null];
-        nj_clanok_uloz($c); nj_audit('clanok_namet', ['partner' => $partner['id'], 'clanok' => $c['id'], 'detail' => $n]);
+        nj_clanok_uloz($c); $partner['namety_mesiac'] = [date('Y-m') => $mesiac + 1]; nj_partner_uloz($partner); nj_audit('clanok_namet', ['partner' => $partner['id'], 'clanok' => $c['id'], 'detail' => $n]);
         header('Location: ' . NJ_STUDIO . '/?p=clanok&id=' . $c['id'] . '&generuj=1'); exit;
     }
     if (isset($_POST['navrhni'])) {

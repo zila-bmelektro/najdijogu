@@ -42,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         nj_audit('import_hladanie', ['detail' => implode(', ', $mesta) . ' → ' . count($kand) . ' nových kandidátov']);
         /* bez presmerovania: výsledky z Google sa nikam neukladajú, ukážu sa len v tejto odpovedi */
         $mestaZvysok = implode(', ', array_slice(array_filter(array_map('trim', explode(',', (string)$_POST['mesta']))), 5));
+        $_SESSION['import_mesta'] = $mestaZvysok;
     }
     if (isset($_POST['pridaj_vybrane'])) {
         $n = 0;
@@ -63,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         nj_audit('import_csv', ['detail' => "$n pridaných, $preskocene preskočených"]); nj_sprava("CSV: pridaných $n, preskočených $preskocene (duplicita alebo chýba názov či mesto). Naraz najviac 60 riadkov." . (!empty($GLOBALS['nj_import_upozornenia']) ? ' Skontrolujte obec pri: ' . implode(', ', $GLOBALS['nj_import_upozornenia']) . '.' : '')); nj_presmeruj('admin_import');
     }
 }
-$mestaPredvolene = $mestaZvysok !== null && $mestaZvysok !== '' ? $mestaZvysok : NJ_IMPORT_MESTA;
+$mestaPredvolene = ($_SESSION['import_mesta'] ?? '') ?: NJ_IMPORT_MESTA;
 $kluc = (bool)nj_tajomstvo('google_places_key');
 ?>
 <p><a href="/?p=admin">‹ Partneri</a></p>
@@ -81,7 +82,7 @@ $kluc = (bool)nj_tajomstvo('google_places_key');
 <?php if ($kand): ?>
 <form method="post" class="karta"><input type="hidden" name="csrf" value="<?= nj_csrf() ?>">
 <h3>Nájdené jogovne (<?= count($kand) ?>)</h3>
-<p class="drobne">Otvorte web jogovne, údaje prepíšte z neho a riadok zaškrtnite. Stĺpec z Google je len pomôcka na nájdenie, neukladá sa a po obnovení stránky zmizne. Naraz sa pridá najviac 25 (určenie polohy trvá asi 1 s na jogovňu).</p>
+<p class="drobne">Otvorte web jogovne, údaje prepíšte z neho a riadok zaškrtnite. Stĺpec z Google je len pomôcka na nájdenie, neukladá sa a po obnovení stránky zmizne. Riadky, ktoré nepridáte teraz, treba neskôr vyhľadať znova. Naraz sa pridá najviac 25 (určenie polohy trvá asi 1 s na jogovňu).</p>
 <table class="tab edit"><thead><tr><th></th><th>Google Maps</th><th>Názov</th><th>Mesto</th><th>Ulica</th><th>Web</th><th>Telefón</th><th>Štýly</th></tr></thead><tbody>
 <?php foreach ($kand as $id => $k): ?><tr>
 <td><input type="checkbox" name="vyber[]" value="<?= h($id) ?>"></td>
