@@ -34,3 +34,5 @@
   const kon = document.getElementById('koniec-clanku');
   if (kon && 'IntersectionObserver' in window) { let ok = false; new IntersectionObserver(e => { if (e[0].isIntersecting && !ok) { ok = true; posli(pid, 'clanok_docitanie', cid); } }).observe(kon); }
 })();
+/* meranie: odoslaná žiadosť o prevzatie alebo registrácia (GA4 zo spoločnej lišty, bez údajov z formulára) */
+window.addEventListener("load", () => { const e = document.querySelector("[data-udalost]"); if (e && window.gtag) window.gtag("event", e.dataset.udalost); });
