@@ -1,5 +1,7 @@
 <?php
-/* M-GOOGLE: Places API (New). Kľúč data/google_places_key.txt. Cache 30 dní (pravidlá Google: place_id natrvalo, ostatné max 30 dní). */
+/* M-GOOGLE: Places API (New). Kľúč data/google_places_key.txt.
+   Z Google ukladáme LEN place_id (ten smie zostať natrvalo). Hodnotenia, recenzie, adresy ani telefóny neukladáme a neukazujeme:
+   podmienky Places nedovoľujú ich kopírovať a v EHP ich nedovoľujú použiť v zozname firiem s mapou. Na recenzie vedie odkaz do Google Máp. */
 require_once __DIR__ . '/jadro.php';
 
 function nj_places_hladaj(string $text): array {
@@ -11,35 +13,22 @@ function nj_places_hladaj(string $text): array {
     $r = json_decode((string)curl_exec($ch), true); curl_close($ch);
     return array_map(fn($p) => ['id' => $p['id'], 'nazov' => $p['displayName']['text'] ?? '', 'adresa' => $p['formattedAddress'] ?? '', 'lat' => $p['location']['latitude'] ?? null, 'lng' => $p['location']['longitude'] ?? null], $r['places'] ?? []);
 }
-/* rating + počet + 5 recenzií; cache 30 dní v data/cache/place-<id>.json */
-function nj_places_detail(string $placeId, bool $vynut = false): ?array {
-    $f = nj_data_dir() . '/cache/place-' . preg_replace('/[^A-Za-z0-9_-]/', '', $placeId) . '.json';
-    if (!$vynut && is_file($f) && filemtime($f) > time() - 30 * 86400) return json_decode((string)file_get_contents($f), true);
-    $key = nj_tajomstvo('google_places_key'); if (!$key) return is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
-    $ch = curl_init('https://places.googleapis.com/v1/places/' . rawurlencode($placeId) . '?languageCode=sk');
-    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_HTTPHEADER => ['X-Goog-Api-Key: ' . $key, 'X-Goog-FieldMask: id,displayName,rating,userRatingCount,googleMapsUri,reviews,formattedAddress,location,websiteUri,nationalPhoneNumber,currentOpeningHours']]);
-    $r = json_decode((string)curl_exec($ch), true); curl_close($ch);
-    if (empty($r['id'])) return is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
-    $d = ['id' => $r['id'], 'nazov' => $r['displayName']['text'] ?? '', 'rating' => $r['rating'] ?? null, 'pocet' => $r['userRatingCount'] ?? null, 'maps' => $r['googleMapsUri'] ?? '', 'adresa' => $r['formattedAddress'] ?? '', 'lat' => $r['location']['latitude'] ?? null, 'lng' => $r['location']['longitude'] ?? null, 'web' => $r['websiteUri'] ?? '', 'telefon' => $r['nationalPhoneNumber'] ?? '', 'hodiny' => $r['currentOpeningHours']['weekdayDescriptions'] ?? [], 'stiahnute' => date('c'),
-        'recenzie' => array_map(fn($x) => ['autor' => $x['authorAttribution']['displayName'] ?? '', 'autor_url' => $x['authorAttribution']['uri'] ?? '', 'foto' => $x['authorAttribution']['photoUri'] ?? '', 'hviezdy' => $x['rating'] ?? null, 'text' => $x['text']['text'] ?? '', 'kedy' => $x['relativePublishTimeDescription'] ?? ''], $r['reviews'] ?? [])];
-    file_put_contents($f, json_encode($d, JSON_UNESCAPED_UNICODE)); chmod($f, 0600);
-    return $d;
+/* Odkaz do Google Máp podľa place_id (dokumentované Maps URLs, bez kľúča a bez poplatku). */
+function nj_google_url(array $p): string {
+    return empty($p['google_place_id']) ? '' : 'https://www.google.com/maps/search/?' . http_build_query(['api' => 1, 'query' => trim($p['nazov'] . ' ' . $p['mesto']), 'query_place_id' => $p['google_place_id']]);
 }
-/* denný refresh ratingov všetkých partnerov s place_id (CRON) — len tie staršie ako 30 dní */
-function nj_places_denne(): int {
+/* Upratanie starších údajov z Places (hodnotenia v partneri.json, cache detailov a kandidátov). Beží v dennom CRONe, ďalšie behy už nič nenájdu. */
+function nj_google_vycisti(): int {
     $n = 0;
+    foreach (array_merge(glob(nj_data_dir() . '/cache/place-*.json') ?: [], glob(nj_data_dir() . '/cache/import-kandidati.json') ?: []) as $f) if (@unlink($f)) $n++;
     foreach (nj_partneri() as $p) {
-        if (empty($p['google_place_id'])) continue;
-        $f = nj_data_dir() . '/cache/place-' . preg_replace('/[^A-Za-z0-9_-]/', '', $p['google_place_id']) . '.json';
-        if (is_file($f) && filemtime($f) > time() - 30 * 86400) continue;
-        $d = nj_places_detail($p['google_place_id'], true); if (!$d) continue;
-        $p['google_rating'] = $d['rating']; $p['google_pocet'] = $d['pocet']; nj_partner_uloz($p); $n++;
+        if (!isset($p['google_rating']) && !isset($p['google_pocet'])) continue;
+        nj_uprav('partneri', function ($all) use ($p) { if (isset($all[$p['id']])) { $all[$p['id']]['google_rating'] = null; $all[$p['id']]['google_pocet'] = null; } return $all; }); $n++;
     }
     return $n;
 }
 /* Import kandidátov na nevlastnené profily (admin → Import). Text Search, až 3 strany po 20.
-   Obsah z Places neukladáme natrvalo: kandidáti sú dočasne v cache (max 30 dní), do profilu ide place_id
-   a údaje overené na webe jogovne (admin ich pred pridaním skontroluje a opraví). */
+   Výsledok sa ukáže raz na obrazovke a nikam sa neukladá. Do profilu ide place_id a údaje, ktoré admin prepíše z webu jogovne. */
 function nj_places_kandidati(string $dotaz, int $strany = 3): array {
     $key = nj_tajomstvo('google_places_key'); if (!$key) return [];
     $out = []; $tok = null;

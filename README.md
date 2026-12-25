@@ -36,5 +36,5 @@ Hosting **WebSupport `bmelektro`**, doména pripojená štandardne, docroot `/na
 - **Statické stránky** `/cvicenia/` (zostavy krok za krokom, HowTo JSON-LD) a `/asany/` (slovník ásan, DefinedTerm) + `llms.txt`, `llms-full.txt` a `seo-stranky.json` generuje `node nastroje/seo-generuj.mjs` zo `sekvencie.js`. **Po každej zmene `sekvencie.js` ho spusti a výsledok commitni.** Nová ásana bez popisu v `ASANY` (v generátore) skončí chybou.
 - `/sitemap.xml` = `sitemap.php` (statické stránky + schválené jogovne, mestá `/joga/<mesto>`, články). Statický `sitemap.xml` už nie je.
 - `/joga/<mesto>` = stránka mesta (len mestá so schválenou jogovňou, inak 404). Filtrované výsledky `/jogovne/?…` majú `noindex`.
-- Hodnotenie z Google sa zobrazuje, ale **nie** je v schema.org (Google zakazuje značkovať hodnotenia prevzaté z iného webu).
+- Z Google ukladáme len `place_id`. Hodnotenia a recenzie nepreberáme (podmienky Places), z profilu na ne vedie odkaz do Google Máp.
 - `robots.txt` výslovne púšťa AI vyhľadávače (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended…). OG obrázok: `og/najdijogu.png`.

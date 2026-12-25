@@ -1,9 +1,13 @@
 <?php
 require_once __DIR__ . '/../lib/ai.php';
+$cl = nj_clanky($partner['id']);
+$aktivny = nj_partner_aktivny($partner); $mesiac = count(array_filter($cl, fn($c) => ($c['vytvorene'] ?? '') >= date('Y-m-01')));
+$limit = $aktivny ? ($partner['balik'] === 'pro' ? 8 : 4) : 1;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     nj_over_csrf();
     if (isset($_POST['novy_namet'])) {
         $n = mb_substr(trim((string)$_POST['namet']), 0, 600);
+        if ($mesiac >= $limit) { nj_sprava('Tento mesiac ste už vyčerpali námety vo svojom balíku (' . $limit . '). Ďalší pridáte od 1. dňa nového mesiaca.', 'chyba'); nj_presmeruj('clanky'); }
         if ($n === '') { nj_sprava('Napíšte námet.', 'chyba'); nj_presmeruj('clanky'); }
         $c = ['id' => 'c' . substr(bin2hex(random_bytes(6)), 0, 10), 'partner' => $partner['id'], 'namet' => $n, 'poznamka' => mb_substr(trim((string)($_POST['poznamka'] ?? '')), 0, 600), 'stav' => 'namet', 'vytvorene' => date('c'), 'nadpis' => '', 'perex' => '', 'html' => '', 'meta' => '', 'slug' => '', 'publikovane' => null];
         nj_clanok_uloz($c); nj_audit('clanok_namet', ['partner' => $partner['id'], 'clanok' => $c['id'], 'detail' => $n]);
@@ -13,13 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['navrhy_nametov'] = nj_ai_namety($partner); nj_audit('clanok_navrhy', ['partner' => $partner['id']]); nj_presmeruj('clanky');
     }
 }
-$cl = nj_clanky($partner['id']); $navrhy = $_SESSION['navrhy_nametov'] ?? [];
+$navrhy = $_SESSION['navrhy_nametov'] ?? [];
 $stavy = ['namet' => 'námet', 'koncept' => 'koncept — na úpravu a schválenie', 'schvalene' => 'schválené vami · čaká na publikovanie', 'publikovany' => 'publikovaný', 'zamietnuty' => 'zamietnutý'];
-$aktivny = nj_partner_aktivny($partner); $mesiac = count(array_filter($cl, fn($c) => ($c['vytvorene'] ?? '') >= date('Y-m-01')));
-$limit = $partner['balik'] === 'pro' ? 8 : ($aktivny ? 4 : 1);
 ?>
 <h1>Články</h1>
-<p class="drobne">Tento mesiac: <?= $mesiac ?> z <?= $limit ?> námetov<?= $aktivny ? '' : ' (bezplatný listing má 1 článok mesačne, Partner štyri, Pro osem)' ?>. Postup: námet → AI napíše koncept → vy ho upravíte a schválite → <?= ($partner['stav'] === 'schvalena' && $aktivny) ? 'článok sa hneď zverejní' : 'my ho zverejníme (do 24 h)' ?> pod hlavičkou vašej jogovne na najdijogu.sk.</p>
+<p class="drobne">Tento mesiac: <?= $mesiac ?> z <?= $limit ?> námetov<?= $aktivny ? '' : ' (bezplatný profil má 1 článok mesačne, Partner štyri, Pro osem)' ?>. Postup: námet → AI napíše koncept → vy ho upravíte a schválite → <?= ($partner['stav'] === 'schvalena' && $aktivny) ? 'článok sa hneď zverejní' : 'my ho zverejníme (do 24 h)' ?> pod hlavičkou vašej jogovne na najdijogu.sk.</p>
 <div class="karta">
 <form method="post" class="formular"><input type="hidden" name="csrf" value="<?= nj_csrf() ?>">
 <label>Nový námet (o čom má článok byť) <input name="namet" maxlength="600" placeholder="Ako začať s jogou po štyridsiatke" <?= $mesiac >= $limit ? 'disabled' : '' ?> list="navrhy"></label>

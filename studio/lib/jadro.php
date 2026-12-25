@@ -40,6 +40,10 @@ function nj_styly_vsetky(): array {
 }
 /* Poradie v zozname: Pro (top pozícia) > Partner 12 > bezplatný listing. */
 function nj_partner_poradie(array $p): int { return nj_partner_aktivny($p) ? (($p['balik'] ?? '') === 'pro' ? 2 : 1) : 0; }
+/* Spoločné zoradenie zoznamov: balík, potom abeceda (vzdialenosť dorátava prehliadač návštevníka). */
+function nj_zorad(array $a, array $b): int { return [nj_partner_poradie($b), nj_slug($a['nazov'])] <=> [nj_partner_poradie($a), nj_slug($b['nazov'])]; }
+/* Akcie, ktoré sa ešte neskončili (dátum „do“ je posledný deň platnosti). */
+function nj_akcie_platne(array $p): array { return array_values(array_filter($p['akcie'] ?? [], fn($a) => empty($a['do']) || $a['do'] >= date('Y-m-d'))); }
 /* Prihlásenie odkazom z e-mailu (bez Google účtu). Token v súbore len ako hash, platí 30 min, jednorazový. */
 function nj_login_odkaz(string $email, string $spat = '/'): string {
     $t = bin2hex(random_bytes(16));

@@ -3,7 +3,15 @@ $pp = nj_partner((string)($_GET['id'] ?? '')); if (!$pp) { nj_sprava('Partner sa
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     nj_over_csrf();
     if (isset($_POST['stav']) && in_array($_POST['stav'], ['nova', 'registrovana', 'schvalena', 'pozastavena', 'nevlastnena'], true)) { $pp['stav'] = $_POST['stav']; $pp['schvalene'] = $pp['stav'] === 'schvalena'; nj_partner_uloz($pp); nj_audit('admin_stav', ['partner' => $pp['id'], 'detail' => $pp['stav']]); if ($pp['stav'] === 'schvalena' && $pp['email']) nj_email($pp['email'], 'najdijogu: vaša jogovňa je schválená', '<p>Jogovňa <b>' . h($pp['nazov']) . '</b> je na najdijogu.sk schválená a viditeľná: <a href="' . NJ_WEB . '/jogovne/' . $pp['slug'] . '">' . NJ_WEB . '/jogovne/' . $pp['slug'] . '</a></p><p>Spravovať ju môžete v <a href="' . NJ_STUDIO . '/">Studiu</a>.</p>'); nj_sprava('Stav zmenený.'); }
-    if (isset($_POST['aktivuj']) && isset(NJ_BALIKY[$_POST['aktivuj']])) { nj_aktivuj_balik($pp['id'], $_POST['aktivuj'], 'admin:' . $ja['email']); nj_uprav('objednavky', function ($o) use ($pp) { foreach ($o as &$x) if ($x['partner'] === $pp['id'] && $x['stav'] === 'caka_prevod') $x['stav'] = 'zaplatene'; return $o; }); nj_sprava('Balík aktivovaný na 12 mesiacov.'); }
+    if (isset($_POST['aktivuj']) && isset(NJ_BALIKY[$_POST['aktivuj']])) { nj_aktivuj_balik($pp['id'], $_POST['aktivuj'], 'admin:' . $ja['email'], 12); $pp = nj_partner($pp['id']); nj_sprava('Balík ' . NJ_BALIKY[$pp['balik']]['nazov'] . ' je aktívny do ' . nj_datum($pp['plati_do']) . '.'); }
+    /* úhrada konkrétnej objednávky prevodom: obdobie aj balík určuje objednávka, ostatné čakajúce ostávajú */
+    if (isset($_POST['uhradene'])) {
+        $oid = (string)$_POST['uhradene']; $obj = null;
+        nj_uprav('objednavky', function ($o) use ($oid, $pp, &$obj) { if (($o[$oid]['partner'] ?? '') === $pp['id'] && $o[$oid]['stav'] === 'caka_prevod') { $o[$oid]['stav'] = 'zaplatene'; $o[$oid]['zaplatene'] = date('c'); $obj = $o[$oid]; } return $o; });
+        if ($obj) { nj_aktivuj_balik($pp['id'], $obj['balik'], 'prevod:' . $oid, (int)($obj['mesiace'] ?? 12)); $pp = nj_partner($pp['id']); nj_sprava('Úhrada zapísaná: ' . NJ_BALIKY[$obj['balik']]['nazov'] . ' na ' . nj_obdobie((int)($obj['mesiace'] ?? 12)) . ', platí do ' . nj_datum($pp['plati_do']) . '.'); }
+        else nj_sprava('Objednávka už nečaká na úhradu.', 'chyba');
+    }
+    if (isset($_POST['zrus_objednavku'])) { $oid = (string)$_POST['zrus_objednavku']; nj_uprav('objednavky', function ($o) use ($oid, $pp) { if (($o[$oid]['partner'] ?? '') === $pp['id'] && $o[$oid]['stav'] === 'caka_prevod') $o[$oid]['stav'] = 'zrusene'; return $o; }); nj_sprava('Objednávka zrušená.'); }
     /* prevzatie nevlastneného profilu: e-mail žiadateľa sa stane prihlásením, profil je overený, pošleme odkaz do Studia */
     if (isset($_POST['schval_prevzatie']) && $pp['stav'] === 'nevlastnena' && isset($pp['ziadosti_prevzatie'][(int)$_POST['schval_prevzatie']])) {
         $z = $pp['ziadosti_prevzatie'][(int)$_POST['schval_prevzatie']];
@@ -29,7 +37,7 @@ $st = nj_stat_citaj($pp['id'], 30)['spolu']; $cl = nj_clanky($pp['id']);
 ?>
 <p><a href="/?p=admin">‹ Partneri</a></p>
 <h1><?= h($pp['nazov']) ?> <small class="stav stav-<?= h($pp['stav']) ?>"><?= h($pp['stav']) ?></small></h1>
-<div class="dlazdice"><div class="dl"><b><?= h(NJ_BALIKY[$pp['balik']]['nazov']) ?></b><span>balík · platí do <?= nj_datum($pp['plati_do']) ?></span></div><div class="dl"><b><?= (int)($st['zobrazenie_profilu'] ?? 0) ?></b><span>zobrazení profilu 30 d</span></div><div class="dl"><b><?= count($cl) ?></b><span>článkov</span></div><div class="dl"><b><?= $pp['google_rating'] ? $pp['google_rating'] . ' ★' : '—' ?></b><span>Google</span></div></div>
+<div class="dlazdice"><div class="dl"><b><?= h(NJ_BALIKY[$pp['balik']]['nazov']) ?></b><span>balík · platí do <?= nj_datum($pp['plati_do']) ?></span></div><div class="dl"><b><?= (int)($st['zobrazenie_profilu'] ?? 0) ?></b><span>zobrazení profilu 30 d</span></div><div class="dl"><b><?= count($cl) ?></b><span>článkov</span></div></div>
 <div class="karta"><table class="tab"><tr><td>E-mail</td><td><?= h($pp['email']) ?> · Google účty: <?= h(implode(', ', $pp['google_emaily']) ?: '—') ?></td></tr><tr><td>Kontakt</td><td><?= h($pp['telefon']) ?> · <?= h($pp['web']) ?></td></tr><tr><td>Adresa</td><td><?= h($pp['adresa']) ?>, <?= h($pp['mesto']) ?> · poloha <?= $pp['lat'] ? round($pp['lat'], 4) . ', ' . round($pp['lng'], 4) : 'chýba' ?></td></tr><tr><td>Verejný profil</td><td><a href="<?= NJ_WEB ?>/jogovne/<?= h($pp['slug']) ?>" target="_blank"><?= NJ_WEB ?>/jogovne/<?= h($pp['slug']) ?></a></td></tr><tr><td>Vytvorené</td><td><?= nj_datum($pp['vytvorene']) ?> · upravené <?= nj_datum($pp['upravene']) ?></td></tr></table></div>
 <?php $nahl = array_filter(nj_citaj('nahlasenia', []), fn($n) => $n['partner'] === $pp['id'] && !$n['vybavene']); if (!empty($pp['ziadosti_prevzatie']) || $nahl): ?>
 <form method="post" class="karta"><input type="hidden" name="csrf" value="<?= nj_csrf() ?>">
@@ -37,10 +45,13 @@ $st = nj_stat_citaj($pp['id'], 30)['spolu']; $cl = nj_clanky($pp['id']);
 <?php if ($nahl): ?><h3>Nahlásenia (vybaviť do 30 dní)</h3><table class="tab"><?php foreach ($nahl as $i => $n): ?><tr><td><b><?= h($n['typ']) ?></b> · <?= nj_datum($n['kedy']) ?><br><?= h($n['sprava']) ?><br><span class="tlm"><?= h($n['email'] ?: 'bez kontaktu') ?></span></td><td><button class="btn mini" name="vybav_nahlasenie" value="<?= $i ?>">Vybavené</button></td></tr><?php endforeach; ?></table><?php endif; ?>
 </form>
 <?php endif; ?>
+<?php $caka = array_filter(nj_citaj('objednavky', []), fn($o) => $o['partner'] === $pp['id'] && $o['stav'] === 'caka_prevod'); if ($caka): ?>
+<form method="post" class="karta"><input type="hidden" name="csrf" value="<?= nj_csrf() ?>"><h3>Objednávky, ktoré čakajú na úhradu prevodom</h3><table class="tab"><?php foreach ($caka as $o): ?><tr><td><?= nj_datum($o['vytvorene']) ?></td><td><?= h(NJ_BALIKY[$o['balik']]['nazov']) ?> · <?= nj_obdobie((int)($o['mesiace'] ?? 12)) ?></td><td><?= (int)$o['suma'] ?> €</td><td><button class="btn mini primar" name="uhradene" value="<?= h($o['id']) ?>" onclick="return confirm('Prišla platba <?= (int)$o['suma'] ?> € na účet?')">Uhradené, aktivovať</button> <button class="btn mini" name="zrus_objednavku" value="<?= h($o['id']) ?>">Zrušiť</button></td></tr><?php endforeach; ?></table></form>
+<?php endif; ?>
 <form method="post" class="karta formular"><input type="hidden" name="csrf" value="<?= nj_csrf() ?>">
 <h3>Akcie</h3>
 <div class="akcie"><?php foreach (['schvalena' => 'Schváliť', 'pozastavena' => 'Pozastaviť', 'registrovana' => 'Vrátiť na schválenie'] as $k => $t): if ($pp['stav'] !== $k): ?><button class="btn mini" name="stav" value="<?= $k ?>"><?= $t ?></button><?php endif; endforeach; ?>
-<button class="btn mini" name="aktivuj" value="partner12" onclick="return confirm('Aktivovať Partner 12 na 12 mesiacov (po úhrade prevodom)?')">Aktivovať Partner 12</button><button class="btn mini" name="aktivuj" value="pro" onclick="return confirm('Aktivovať Partner Pro?')">Aktivovať Pro</button>
+<button class="btn mini" name="aktivuj" value="partner12" onclick="return confirm('Aktivovať Partner na 12 mesiacov bez objednávky?')">Partner na 12 mes. bez objednávky</button><button class="btn mini" name="aktivuj" value="pro" onclick="return confirm('Aktivovať Partner Pro na 12 mesiacov bez objednávky?')">Pro na 12 mes. bez objednávky</button>
 <button class="btn mini" name="pozerat_ako" value="1">Pozerať Studio ako partner</button><?php if ($pp['stav'] === 'nevlastnena'): ?> <button class="btn mini" name="zmaz_profil" value="1" onclick="return confirm('Natrvalo odstrániť tento nevlastnený profil?')">Odstrániť profil</button><?php endif; ?></div>
 <label>Priradiť ďalší Google e-mail (partner sa prihlási iným účtom) <input name="pridaj_email" type="email" placeholder="meno@gmail.com"> <button class="btn mini">Priradiť</button></label>
 <label>Poznámka admina <textarea name="poznamka" rows="2"><?= h($pp['poznamka_admin']) ?></textarea> <button class="btn mini" name="uloz_poznamku" value="1">Uložiť poznámku</button></label>

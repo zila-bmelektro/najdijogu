@@ -1,6 +1,7 @@
 <?php
 /* studio.najdijogu.sk — kokpit partnera (jogovne) + admin. Jeden router, obrazovky v obrazovky/*.php */
 require __DIR__ . '/lib/jadro.php';
+ob_start(); // obrazovky posielajú hlavičky (presmerovanie) až po začiatku HTML
 nj_session();
 $p = preg_replace('/[^a-z_]/', '', $_GET['p'] ?? 'prehlad');
 $ja = nj_ja();
@@ -14,7 +15,7 @@ if ($ja && $admin && !$partner && !str_starts_with($p, 'admin') && $p !== 'prihl
 if (str_starts_with($p, 'admin') && !$admin) { http_response_code(403); $p = 'prehlad'; }
 $obrazovky = ['prihlasenie', 'bez_partnera', 'prehlad', 'profil', 'sluzby', 'clanky', 'clanok', 'statistiky', 'predplatne', 'google', 'admin', 'admin_partner', 'admin_clanky', 'admin_aktivity', 'admin_import'];
 if (!in_array($p, $obrazovky, true)) $p = 'prehlad';
-$titul = ['prehlad' => 'Prehľad', 'profil' => 'Profil jogovne', 'sluzby' => 'Služby, ceny, akcie', 'clanky' => 'Články', 'clanok' => 'Článok', 'statistiky' => 'Štatistiky', 'predplatne' => 'Predplatné', 'google' => 'Google profil', 'admin' => 'Admin — partneri', 'admin_partner' => 'Admin — partner', 'admin_clanky' => 'Admin — články', 'admin_aktivity' => 'Admin — aktivity', 'admin_import' => 'Admin — import jogovní', 'prihlasenie' => 'Prihlásenie', 'bez_partnera' => 'Účet bez jogovne'][$p];
+$titul = ['prehlad' => 'Prehľad', 'profil' => 'Profil jogovne', 'sluzby' => 'Služby, ceny, akcie', 'clanky' => 'Články', 'clanok' => 'Článok', 'statistiky' => 'Štatistiky', 'predplatne' => 'Predplatné', 'google' => 'Google Mapy', 'admin' => 'Admin — partneri', 'admin_partner' => 'Admin — partner', 'admin_clanky' => 'Admin — články', 'admin_aktivity' => 'Admin — aktivity', 'admin_import' => 'Admin — import jogovní', 'prihlasenie' => 'Prihlásenie', 'bez_partnera' => 'Účet bez jogovne'][$p];
 $sprava = $_SESSION['sprava'] ?? null; unset($_SESSION['sprava']);
 function nj_sprava(string $s, string $typ = 'ok'): void { $_SESSION['sprava'] = ['t' => $s, 'typ' => $typ]; }
 function nj_presmeruj(string $kam): void { header('Location: ' . NJ_STUDIO . '/?p=' . $kam); exit; }

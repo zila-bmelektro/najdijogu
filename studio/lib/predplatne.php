@@ -29,7 +29,7 @@ function nj_predplatne_denne(): array {
         if (($p['balik'] ?? 'listing') === 'listing' || empty($p['plati_do'])) continue;
         $dni = (int)floor((strtotime($p['plati_do']) - strtotime($dnes)) / 86400);
         if (in_array($dni, ($p['mesiace'] ?? 12) === 1 ? [7] : [30, 7], true) && empty($p['pripomienka_' . $dni . '_' . $p['plati_do']])) {
-            nj_email($p['email'], "najdijogu: predplatné končí o $dni dní", '<p>Balík <b>' . NJ_BALIKY[$p['balik']]['nazov'] . '</b> pre <b>' . h($p['nazov']) . '</b> platí do <b>' . nj_datum($p['plati_do']) . '</b>. ' . ($p['neobnovovat'] ? 'Máte nastavené neobnovovať — profil ostane ako bezplatný listing.' : 'Obnoviť ho môžete v Studiu → Predplatné.') . '</p><p><a href="' . NJ_STUDIO . '/?p=predplatne">Otvoriť predplatné</a></p>');
+            nj_email($p['email'], "najdijogu: predplatné končí o $dni dní", '<p>Balík <b>' . NJ_BALIKY[$p['balik']]['nazov'] . '</b> pre <b>' . h($p['nazov']) . '</b> platí do <b>' . nj_datum($p['plati_do']) . '</b>. ' . ($p['neobnovovat'] ? 'Máte nastavené neobnovovať — profil ostane ako bezplatný profil.' : 'Obnoviť ho môžete v Studiu → Predplatné.') . '</p><p><a href="' . NJ_STUDIO . '/?p=predplatne">Otvoriť predplatné</a></p>');
             $p['pripomienka_' . $dni . '_' . $p['plati_do']] = $dnes; nj_partner_uloz($p); $vysl[] = "{$p['id']} pripomienka $dni";
         }
         if ($dni < 0) { $p['balik'] = 'listing'; $p['expirovalo'] = $dnes; nj_partner_uloz($p); nj_audit('predplatne_expiracia', ['partner' => $p['id']]); $vysl[] = "{$p['id']} expirácia"; }

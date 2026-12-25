@@ -343,7 +343,7 @@ ${zost}
 
 ## Jogovne
 
-- [Adresár jogovní](${WEB}/jogovne/): jogové štúdiá podľa polohy, štýlu a hodnotenia; profily so službami, cenami a článkami
+- [Adresár jogovní](${WEB}/jogovne/): jogové štúdiá podľa polohy, štýlu a kraja; profily so službami, cenami a článkami
 - [Prihlásiť jogovňu](${WEB}/jogovne/pridat): bezplatný profil pre jogové štúdiá
 
 ## Ásany
