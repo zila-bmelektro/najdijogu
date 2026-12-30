@@ -40,4 +40,5 @@ function nj_presmeruj(string $kam): void { header('Location: ' . NJ_STUDIO . '/?
 </main>
 <footer class="pata">Studio najdijogu.sk · <a href="https://najdijogu.sk/pre-jogovne">pre jogovne</a> · <a href="mailto:info@najdijogu.sk">info@najdijogu.sk</a></footer>
 <script src="/studio.js"></script>
+<?php if ($ja && $p !== 'prihlasenie'): ?><script src="https://kollego.sk/ekosystem/pripomienky.php?w=studio.najdijogu.sk" defer></script><?php endif; ?>
 </body></html>
