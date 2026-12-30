@@ -352,4 +352,5 @@ if ($view === 'clanok') {
 <footer class="pata">© <?= date('Y') ?> najdijogu.sk · Slovensko · Česko · <a href="/pre-jogovne">Pre jogovne</a> · <a href="/pravne/ochrana-udajov.html">Ochrana údajov</a> · <a href="/pravne/podmienky.html">Podmienky</a> · <a href="mailto:info@najdijogu.sk">info@najdijogu.sk</a></footer>
 <script src="/jogovne/jogovne.js?v=5"></script>
 <script src="https://kollego.sk/ekosystem/ekosystem.js" defer></script>
+<script src="https://kollego.sk/ekosystem/pripomienky.php?w=najdijogu.sk" defer></script>
 </body></html>
