@@ -456,6 +456,7 @@
     $("#cv-znova").onclick = znova;
     document.addEventListener("keydown", e => {
       if (!bezi || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest && e.target.closest("input, textarea, select, .namet-panel")) return; /* píše pripomienku, neovláda cvičenie */
       if (e.key === " " || e.key === "Enter" || e.key === "MediaPlayPause") { e.preventDefault(); rezim === "tv" ? prepniPauzu() : (i++, spusti()); }
       else if (e.key === "ArrowRight") skok(1);
       else if (e.key === "ArrowLeft") skok(-1);
